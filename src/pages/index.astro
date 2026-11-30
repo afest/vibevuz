@@ -1,0 +1,146 @@
+---
+// Главная: пять сцен — старт с башней, мини-курс (колесо блоков), раздачи (лента постеров), статьи (полка папок), письмо.
+// Тексты — src/content/главная.yaml, блоки — src/content/блоки/, папки — папки-статей.yaml, раздачи — раздачи.yaml.
+import Layout from '../layouts/Layout.astro';
+import Folder from '../components/Folder.astro';
+import Poster from '../components/Poster.astro';
+import WheelMenu from '../components/WheelMenu.astro';
+import PageTransition from '../components/PageTransition.astro';
+import '../styles/home.css';
+import { getBlocks, getFolders, getGifts, getScenes, blockHref } from '../lib/data';
+import { inline, plain, pad, fill, plural } from '../lib/text';
+
+const scenes = await getScenes();
+const S = Object.fromEntries(scenes.map((s) => [s.id, s.data])) as Record<string, any>;
+const blocks = await getBlocks();
+const folders = await getFolders();
+const gifts = await getGifts();
+const DOT = { 'стабильный': 'stable', 'средний': 'mid', 'быстро устаревает': 'fast' } as const;
+const totalMin = blocks.reduce((s, b) => s + b.data.minutes, 0);
+const nB = blocks.length;
+const course = { n: `${nB} ${plural(nB, 'блок', 'блока', 'блоков')}`, min: `${totalMin} ${plural(totalMin, 'минута', 'минуты', 'минут')}` };
+const st = S.start, co = S.course, ar = S.articles, gi = S.gifts, le = S.letter;
+const tg = `https://t.me/${le.telegram}`;
+---
+<Layout
+  title="VibeVuz — бесплатный мини-курс по вайбкодингу"
+  description="Вайбкод, который выглядит как продукт: бесплатный мини-курс из 9 коротких блоков без регистрации, статьи по темам и раздачи. Автор — продуктовый дизайнер с 15-летним опытом."
+  tone="light">
+<PageTransition slot="head" />
+
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="#start">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count"><span class="num"><b id="cntNow">01</b> / {pad(scenes.length)}</span><button class="btn-icon" id="nextSlide" aria-label="Следующая сцена">↓</button></div>
+  </div>
+</div>
+
+<main>
+<!-- 1. старт: башня -->
+<section class="slide light s-start" id="start" data-name={st.name} data-tone={st.tone} data-note={st.note}>
+  <div class="tower" id="tower"><canvas aria-label="Башня из брусков: щелчок стреляет шаром"></canvas><span class="aim" id="aim"><i></i><i></i><i></i><i></i></span><div class="moral"><p set:html={inline(st.moral)} /></div><button class="btn btn-line rebuild" id="rebuild" data-again={st.rebuild_again} data-first={st.rebuild}>{st.rebuild}</button><div class="tstats" id="tstats"><div class="ts-ring"><div class="ts-hub"></div></div></div></div>
+  <p class="kicker rv" set:html={inline(st.kicker)} />
+  <h1 class="t-display mega rv" set:html={inline(st.title)} />
+  <div class="s-bot">
+    <div class="rv"><p class="t-lead lead">{st.lead}</p>
+      <div class="cta"><a class="btn btn-acc" href="#course" data-goal="start_course">{st.cta}</a><a class="btn btn-line" href="#articles" data-goal="to_articles">{st.cta2}</a></div></div>
+    <div class="facts rv">{st.facts.map((f: any) => <div><b>{f.v}</b><span class="t-label c-dim">{f.l}</span></div>)}</div>
+    <span></span>
+  </div>
+</section>
+
+<!-- 2. мини-курс — колесо блоков и папка -->
+<section class="slide dark on-dark s-course2" id="course" data-name={co.name} data-tone={co.tone} data-note={co.note}>
+  <div class="s-top rv"><div><span class="t-label c-dim">{fill(co.label, course)}</span><h2 class="t-h2" style="margin-top:10px" set:html={inline(co.title)} /></div>
+    <span class="t-label c-dim">{fill(co.aside, course)}</span></div>
+  <div class="art-stage">
+    <div class="wheel" id="wheel" tabindex="0" aria-label="Блоки мини-курса. Колесо и стрелки листают, Enter открывает."><div class="chub" id="chub">
+      {blocks.map((b) => (
+        <Folder kind="блок" num={b.data.block} title={plain(b.data.title)} glyph={b.data.glyph} leafLabel="умеешь после блока" leafText={b.data.out}
+          tag={{ text: b.data.class, dot: DOT[b.data.class] }} time={`≈ ${b.data.minutes} мин`} core={b.data.core} href={blockHref(b)} cls="folder-fluid" />
+      ))}</div>
+      {blocks.map((b) => (
+        <a class:list={['witem', { 'is-soon': !blockHref(b) }]} href={blockHref(b) || undefined} aria-disabled={blockHref(b) ? undefined : 'true'}><span class="wn">{pad(b.data.block)}</span><span class="wt">{plain(b.data.title)}</span></a>
+      ))}
+    </div>
+  </div>
+  <div class="s-bot"><span class="t-label c-dim rv">{co.hint}</span><span></span><span class="t-label c-dim rv">{co.hint2}</span></div>
+</section>
+
+<!-- 3. раздачи — сцена в рамке -->
+<section class="slide light s-gifts" id="gifts" data-name={gi.name} data-tone={gi.tone} data-note={gi.note}>
+  <div class="frame rv">
+    <div class="pp-index" id="ppIndex">
+      {gifts.map((g, i) => <button data-i={i} class={i === 0 ? 'on' : undefined}><span>N°{pad(g.data.num)}</span><b>{plain(g.data.title)}</b><span>{g.data.to}</span><span>{g.data.status === 'опубликован' ? g.data.fmt : 'скоро'}</span></button>)}
+    </div>
+    <div class="gtitle"><h2 class="t-h2" set:html={inline(gi.title)} /><span class="t-label c-dim">{gi.label}</span></div>
+    <div class="pp-strip" id="ppStrip">
+      {gifts.map((g) => <Poster gift={g} total={gifts.length} fine={gi.fine} />)}
+    </div>
+    <div class="pager"><button id="ppPrev" aria-label="Назад">←</button><span id="ppCount">1/{gifts.length}</span><button id="ppNext" aria-label="Вперёд">→</button></div>
+  </div>
+</section>
+
+<!-- 4. статьи (в разработке — после раздач) — папки по темам -->
+<section class="slide dark on-dark s-course" id="articles" data-name={ar.name} data-tone={ar.tone} data-note={ar.note}>
+  <div class="s-top rv"><h2 class="t-h2" set:html={inline(ar.title)} /></div>
+  <div class="shelf" id="shelf" data-k="папка" tabindex="0" role="group" aria-roledescription="карусель" aria-label="Папки статей. Стрелки листают, Enter открывает.">
+    <div class="rank">
+      {folders.map((f) => {
+        const n = f.titles.length, cnt = `${n} ${plural(n, 'статья', 'статьи', 'статей')}`;
+        return <Folder kind="папка" num={f.data.num} title={f.data.title} glyph={f.data.glyph} leafLabel="внутри" leafText={f.href ? f.titles.join(' · ') : ''}
+          tag={{ text: cnt }} time={`≈ ${f.data.minutes} мин`} core={f.data.core} href={f.href} cls="folder-fluid"
+          data={{ title: f.data.title, out: f.href ? f.titles.join(' · ') : '', cls: cnt, xp: f.href ? `≈ ${f.data.minutes} мин чтения` : 'в разработке' }} />;
+      })}
+    </div>
+  </div>
+  <div class="s-bot">
+    <div class="si rv"><span class="t-label c-dim" id="siNum">папка 01 / {pad(folders.length)}</span><h3 class="t-h3" id="siTitle"></h3><p id="siOut"></p><div class="tags"><span class="t-label c-dim" id="siCls"></span><span class="t-label c-acc" id="siXp"></span></div></div>
+    <div class="seg rv" id="ruler"><span class="seg-thumb"></span>{folders.map((f, i) => <button data-i={i} class={i === 0 ? 'on' : undefined}>{pad(f.data.num)}</button>)}</div>
+    <span class="t-label c-dim rv">{ar.hint}</span>
+  </div>
+</section>
+
+<!-- 5. письмо -->
+<section class="slide dark on-dark s-letter" id="letter" data-name={le.name} data-tone={le.tone} data-note={le.note}>
+  <div class="orb"></div>
+  <div class="s-top rv"><div><h2 class="t-h1" set:html={inline(le.title)} /><span class="t-label c-dim lprice">{le.label}</span></div>
+    <p class="t-label c-dim">{le.aside}</p></div>
+  <div class="desk rv">
+      <form class="letter" id="letterForm" data-tg={le.telegram} data-email={le.email} onsubmit="return false">
+        <div class="lhead"><span class="lmark">VV</span><div><b>{le.author}</b><span class="t-stamp">{le.role}</span><span class="t-stamp">t.me/{le.telegram} · {le.email}</span></div></div>
+        <span class="t-stamp ldate" id="ldate"></span>
+        <p class="lhi">{le.hello}</p>
+        <div class="field field-row"><span class="t-label">тема ::</span><div class="chips" id="lTopic">{le.topics.map((t: string, i: number) => <button type="button" class={i === 0 ? 'on' : undefined} data-noblock={t === le.topic_no_block ? '' : undefined}>{t}</button>)}</div></div>
+        <div class="field field-row" id="lBlockRow"><span class="t-label">блок ::</span><div class="chips chips-s" id="lBlock">{blocks.map((b, i) => <button type="button" class={i === 0 ? 'on' : undefined}>{pad(b.data.block)}</button>)}</div></div>
+        <label class="field field-row top"><span class="t-label">письмо ::</span><textarea class="input ym-disable-keys ym-hide-content" id="lText" rows="4" placeholder={le.text_placeholder}></textarea></label>
+        <label class="field field-row"><span class="t-label">от ::</span><input class="input ym-disable-keys ym-hide-content" id="lFrom" placeholder={le.from_placeholder}></label>
+        <div class="cta"><button type="button" class="btn btn-acc btn-lg" id="lTg">{le.send_tg}</button><button type="button" class="btn btn-line btn-lg" id="lMail">{le.send_mail}</button></div>
+        <span class="stamp" id="stamp">отправлено</span>
+      </form>
+      <aside class="receipt" id="receipt">
+        <span class="clip"></span>
+        <span class="t-stamp">заявка · <b id="rNo">VV-0001</b></span>
+        <dl>
+          <div><dt>тема</dt><dd id="rTopic">{le.topics[0]}</dd></div>
+          <div id="rBlockRow"><dt>блок</dt><dd id="rBlock">01</dd></div>
+          <div><dt>формат</dt><dd>{le.format}</dd></div>
+          <div><dt>статус</dt><dd id="rStatus">пишется</dd></div>
+        </dl>
+        <div class="qr"><span class="code" id="qr" data-url={le.channel}></span><p><b>{le.qr_title}</b>{le.qr_text}</p></div>
+        <span class="t-stamp">{le.receipt_foot}</span>
+      </aside>
+    </div>
+  <div class="foot"><span class="t-label">{le.copyright}</span><span class="t-label"><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><span class="t-label"><a href={le.channel}>{le.channel.replace('https://', '')}</a></span></div>
+</section>
+</main>
+
+<WheelMenu onHome />
+
+<script>
+  import '../scripts/home.js';
+  // башня (three.js + cannon-es, ~600 КБ) — отдельным куском: остальные сцены оживают, не дожидаясь 3D
+  import('../scripts/tower.js');
+</script>
+</Layout>

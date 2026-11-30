@@ -1,0 +1,37 @@
+---
+// Яндекс Метрика — карта кликов, карта скроллинга, вебвизор (запись сессий). Счётчик VibeVuz — 114598484 (создан 23.11.2026, аккаунт afest17).
+// Номер не секрет: он виден в коде любой страницы. Переменная PUBLIC_YM_ID, если задана, заменяет номер (например, тестовый счётчик).
+//
+// Счётчик НЕ запускается сам: только после «Принять» в плашке согласия (components/Consent.astro) — решение Pavel'а 23.11, 152-ФЗ.
+// Выбор посетителя хранится в его браузере (localStorage, ключ vv-consent = yes | no). Принял раньше — счётчик стартует сразу при входе.
+// Только в боевой сборке: npm run dev визитов не шлёт. В самой Метрике включено «принимать данные только с vibevuz.ru».
+// Цели (нажатия на важные кнопки) шлёт src/scripts/goals.js — список: code/README.md, «Метрика».
+const YM_ID = '114598484';
+const id = import.meta.env.PROD ? (import.meta.env.PUBLIC_YM_ID || YM_ID) : undefined;
+---
+{id && (
+  <Fragment>
+    <script is:inline define:vars={{ id }}>
+      window.__YM = Number(id);
+      window.vvStartMetrika = function () {
+        if (window.__ymStarted) return; window.__ymStarted = true;
+        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) { return; } }
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+        (window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=' + id,'ym');
+        // сверено с кодом из Метрики 23.11.2026; не взят только ecommerce — товаров и корзины на сайте нет
+        ym(Number(id), 'init', {
+          ssr: true,                 // страницы собраны заранее
+          referrer: document.referrer,
+          url: location.href,
+          clickmap: true,            // карта кликов: куда нажимают
+          trackLinks: true,          // переходы по внешним ссылкам и скачивания файлов
+          accurateTrackBounce: true, // точный показатель отказов
+          trackHash: true,           // переходы между сценами главной по #якорям — как отдельные просмотры
+          webvisor: true             // вебвизор: запись сессий, карта скроллинга, аналитика форм
+        });
+      };
+      try { if (localStorage.getItem('vv-consent') === 'yes') window.vvStartMetrika(); } catch (e) {}
+    </script>
+  </Fragment>
+)}

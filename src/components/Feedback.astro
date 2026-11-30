@@ -1,0 +1,63 @@
+---
+// Отзыв под уроком: звёзды 1–5, «что сработало / понравилось» и «что можно доработать» (оба поля уходят в одно поле
+// формы «Комментарий» двумя строками). У последнего блока — отзыв о мини-курсе: плюс «хочу подробный курс» и идеи. T-850.
+// Компоненты — из дизайн-системы: .stars (оценка, v1.5), .chips (выбор), .field + .input (поле), .btn. Отправка — src/scripts/feedback.js.
+// Ответ анонимный: имени и контакта не спрашиваем; текст полей вебвизор не записывает.
+import { FEEDBACK } from '../lib/feedback';
+
+interface Props { kind: 'урок' | 'курс'; nn: string; num: string }
+const { kind, nn, num } = Astro.props;
+const course = kind === 'курс';
+const id = 'fb-' + nn;
+const action = `https://docs.google.com/forms/d/e/${FEEDBACK.form}/formResponse`;
+const E = FEEDBACK.entry;
+const hide = 'ym-disable-keys ym-hide-content';
+const STAR = 'M12 2.8l2.85 5.8 6.4.93-4.63 4.5 1.1 6.37L12 17.4l-5.72 3l1.1-6.37-4.63-4.5 6.4-.93z';
+---
+<section class="sec fb" id="s-feedback">
+  <span class="t-label rv"><b>{num}</b> · {course ? 'отзыв о мини-курсе' : 'оценка урока'}</span>
+  {course
+    ? <h2 class="t-h3 rv">Как тебе <em>мини-курс</em>?</h2>
+    : <h2 class="t-h3 rv">Как тебе <em>урок</em>?</h2>}
+  <form class="fb-form rv" id={id} action={action} data-kind={kind} data-block={course ? 'курс' : 'blok-' + nn}
+    data-e-block={E.block} data-e-score={E.score} data-e-comment={E.comment} data-e-more={E.more} data-e-ideas={E.ideas} novalidate>
+    <div class="field" data-f="score">
+      <div class="stars" role="radiogroup" aria-label={course ? 'Оценка мини-курса' : 'Оценка урока'}>
+        {[1, 2, 3, 4, 5].map((v) => <button type="button" role="radio" aria-checked="false" aria-label={`${v} из 5`} value={String(v)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg></button>)}
+      </div>
+      <span class="field-msg" hidden>{course ? 'Поставь оценку или напиши пару слов ниже' : 'Поставь оценку'}</span>
+    </div>
+    {course && (
+      <div class="field" data-f="more">
+        <span class="t-label" id={id + '-ml'}>хочу подробный курс</span>
+        <div class="chips" role="radiogroup" aria-labelledby={id + '-ml'}>
+          <button type="button" role="radio" aria-checked="false" value="да">Да, хочу</button>
+          <button type="button" role="radio" aria-checked="false" value="пока нет">Пока нет</button>
+        </div>
+      </div>
+    )}
+    <label class="field">
+      <span class="t-label">что сработало / понравилось</span>
+      <textarea class={'input ' + hide} name="good" maxlength="1500"></textarea>
+    </label>
+    <label class="field">
+      <span class="t-label">что можно доработать</span>
+      <textarea class={'input ' + hide} name="better" maxlength="1500"></textarea>
+    </label>
+    {course && (
+      <label class="field">
+        <span class="t-label">что хотел бы в подробном курсе</span>
+        <textarea class={'input ' + hide} name="ideas" maxlength="2000"></textarea>
+      </label>
+    )}
+    <div class="cta">
+      <button class="btn btn-acc" type="submit">Отправить</button>
+      <span class="t-label c-dim">анонимно · без имён и контактов</span>
+    </div>
+    <p class="field-msg fb-err" role="alert" hidden>Не отправилось — проверь интернет и попробуй ещё раз</p>
+  </form>
+  <div class="fb-done" role="status" hidden>
+    <p>{course ? 'Спасибо! По таким ответам я решу, каким будет подробный курс.' : 'Спасибо! По таким оценкам я правлю уроки.'}</p>
+    <div class="cta"><button class="btn btn-text" type="button" data-fb-again>Отправить ещё один отзыв</button></div>
+  </div>
+</section>

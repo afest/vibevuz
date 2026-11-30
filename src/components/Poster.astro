@@ -1,0 +1,28 @@
+---
+// Постер раздачи — компонент .poster дизайн-системы. Готовая раздача скачивается щелчком, неготовая — с биркой «готовится».
+// Если pdf: — страница сайта («/saytype/»), постер её открывает, а не скачивает; внешняя страница — в новой вкладке, внешний файл качается на месте.
+// href — свой адрес вместо pdf: (постер на самой странице программы ведёт на релиз, а не на себя).
+import type { CollectionEntry } from 'astro:content';
+import { pad, plain } from '../lib/text';
+interface Props { gift: CollectionEntry<'раздачи'>; total?: number; tilt?: boolean; fine: string; corner?: string; href?: string }
+const { gift, total, tilt = false, fine, corner, href } = Astro.props;
+const g = gift.data;
+const link = href ?? g.pdf;
+const ready = g.status === 'опубликован' && !!link;
+const isPage = !!link && /^\/.*\/$/.test(link);
+const isFile = !!link && /\.[a-z0-9]{2,4}$/i.test(link);                    // файл качается на месте, без новой вкладки
+const isExternal = !!link && /^https?:\/\//.test(link) && !isFile;
+const title = plain(g.title);
+const head = corner ?? `N°${pad(g.num)}${total ? ' / ' + pad(total) : ''}`;
+---
+<a class:list={['poster', `p-${g.color}`, { 'poster-tilt': tilt, 'is-soon': !ready }]} href={ready ? link : undefined}
+   download={ready && !isPage && !isExternal ? '' : undefined} target={ready && isExternal ? '_blank' : undefined} rel={ready && isExternal ? 'noopener' : undefined}
+   draggable="false" aria-disabled={ready ? undefined : 'true'}
+   data-goal={ready ? (isPage ? 'open_handout' : 'download_handout') : undefined} data-goal-param={ready ? gift.id : undefined}
+   aria-label={ready ? (isPage ? `Открыть страницу «${title}»` : `Скачать раздачу «${title}», ${g.fmt}`) : `Раздача «${title}» готовится`}>
+  <span class="pt t-stamp">VibeVuz · раздача <span>{head}</span></span>
+  <span class="pnum">{g.big ?? pad(g.num)}</span>
+  <span class="ptitle">{title}</span>
+  <span class="pfoot t-stamp"><span>{tilt && g.paper ? g.paper : g.to}</span>{ready ? <span class="pfmt">{g.fmt}</span> : <span class="pfmt">готовится</span>}</span>
+  <span class="pfine">{fine}</span>
+</a>

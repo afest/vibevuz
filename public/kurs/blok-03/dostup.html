@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доступ и оплата из РФ — VibeVuz, блок 03</title>
+<!-- Цвет, шрифт, радиусы — токены сайта: копия дизайн-системы в /ds/ (npm run sync-ds). Здесь — только раскладка листа A4.
+     Устаревает быстрее всех раздач: обновлять раз в месяц вместе с src/content/рейтинг.yaml (цифры таблицы — те же) и датой в шапке.
+     Граница (T-835): без инструкций и названий средств обхода блокировок — только тарифы, оплата и риски. -->
+<link rel="stylesheet" href="../../ds/fonts.css">
+<link rel="stylesheet" href="../../ds/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--surf); color: var(--ink); font-family: var(--font); }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm 15mm 11mm; display: flex; flex-direction: column; background: var(--surf); }
+  @media screen { body { background: var(--bg); padding: 24px 0; } .page { box-shadow: var(--sh-2); border-radius: var(--r-1); } }
+
+  .top { display: flex; justify-content: space-between; font-size: 8.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .top span:last-child { color: var(--dim); }
+  .head { margin-top: 4.5mm; display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; }
+  h1 { margin: 0; font-size: 25pt; font-weight: var(--fw-head); letter-spacing: -.045em; line-height: 1; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .date { flex: none; background: var(--acc); color: var(--white); border-radius: var(--r-1); padding: 3mm 5mm 3.5mm; text-align: right; }
+  .date small { display: block; font-size: 7.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .date b { display: block; margin-top: 1mm; font-size: 26pt; font-weight: var(--fw-head); letter-spacing: -.04em; line-height: 1; }
+  .lead { margin-top: 2.5mm; font-size: 8.5pt; color: var(--text); line-height: 1.45; }
+  .lead b { color: var(--ink); font-weight: 600; }
+
+  .part { margin-top: 3mm; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.5pt solid var(--ink); padding-bottom: 1.3mm; }
+  .part b { font-size: 8.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .part span { font-size: 8pt; color: var(--dim); }
+
+  table.r { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 7.5pt; line-height: 1.25; }
+  .r th { text-align: left; font-size: 6.5pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding: 1.6mm 2mm 1.2mm 0; }
+  .r td { padding: .7mm 2mm .7mm 0; border-bottom: 1px solid var(--line-2); vertical-align: top; color: var(--text); }
+  .r td b { display: block; color: var(--ink); font-weight: 600; font-size: 8.5pt; }
+  .r .t { width: 8mm; }
+  .tier { display: inline-grid; place-items: center; width: 5.5mm; height: 5.5mm; border-radius: 1.2mm; font-weight: 600; font-size: 8pt; background: var(--surf2); }
+  .tier.S { background: var(--acc); color: var(--white); }
+  .tier.A { background: var(--surf3); }
+  .ru { display: flex; align-items: center; gap: 1.6mm; }
+  .ru i { width: 2.4mm; height: 2.4mm; border-radius: 50%; flex: none; }
+  .ru.easy i { background: var(--acc); }
+  .ru.mid i { border: .9pt solid var(--acc); }
+  .ru.hard i { width: 2.6mm; height: .7mm; border-radius: .3mm; background: var(--dim); }
+  .note { margin-top: 1.5mm; font-size: 7.5pt; color: var(--dim); }
+
+  .two { margin-top: 3mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card { border-radius: var(--r-1); padding: 3mm 4mm; font-size: 8pt; line-height: 1.35; color: var(--text); background: var(--bg); }
+  .card.dark { background: var(--ink); color: color-mix(in srgb, var(--bg) 78%, transparent); }
+  .card .t { font-size: 7.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .card.dark .t { color: var(--acc-l); }
+  .card h3 { margin: 1.5mm 0 2mm; font-size: 12pt; font-weight: var(--fw-head); letter-spacing: -.03em; line-height: 1.1; color: var(--ink); }
+  .card.dark h3 { color: var(--white); }
+  .card ol, .card ul { margin: 0; padding-left: 4.2mm; }
+  .card li { margin-top: .6mm; }
+  .card li b { color: var(--ink); font-weight: 600; }
+  .card.dark li b { color: var(--white); }
+
+  .three { margin-top: 2.5mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .three .card h3 { font-size: 10.5pt; }
+  .risk { margin-top: 2.5mm; font-size: 8pt; line-height: 1.4; color: var(--text); }
+  .risk b { color: var(--ink); font-weight: 600; }
+  .checks { margin-top: 2mm; display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm 5mm; }
+  .ck { display: flex; gap: 2.5mm; align-items: flex-start; font-size: 8pt; line-height: 1.3; color: var(--text); }
+  .ck b { display: block; color: var(--ink); font-weight: 600; font-size: 9pt; }
+  .box { flex: none; width: 4.2mm; height: 4.2mm; margin-top: .2mm; border: 1.2pt solid var(--acc); border-radius: 1mm; }
+
+  .src { margin-top: 2mm; font-size: 7.5pt; line-height: 1.45; color: var(--dim); }
+  .src b { color: var(--mut); font-weight: 600; }
+
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; font-size: 8.5pt; border-top: 1.5pt solid var(--ink); padding-top: 2.5mm; }
+  .foot b { color: var(--acc); font-weight: 600; }
+  .foot > span:last-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span>VibeVuz · блок 03 · инструменты и доступ</span><span>[ раздача ]</span></div>
+
+  <div class="head">
+    <h1>Доступ и оплата<br>из <em>России</em></h1>
+    <div class="date"><small>проверено</small><b>24.11.2026</b></div>
+  </div>
+  <div class="lead">Картина на <b>ноябрь 2026</b>. Цены и тарифы могут измениться: <b>актуальные лучше поискать в интернете или спросить у чата</b>. Порядок — моё личное мнение, цены — с официальных страниц тарифов на дату в шапке.</div>
+
+  <div class="part"><b>Модели · кто думает</b><span>бесплатно есть у всех — с малыми лимитами</span></div>
+  <table class="r">
+    <colgroup><col class="t"><col style="width:27mm"><col style="width:33mm"><col style="width:31mm"><col style="width:31mm"><col></colgroup>
+    <tr><th></th><th>Модель</th><th>что потянет</th><th>бесплатно</th><th>подписка от</th><th>из России</th></tr>
+    <tr><td><span class="tier S">S</span></td><td><b>Claude</b>Anthropic</td><td><b>сайт, система</b>сильнейшая для кода</td><td><b>0 $</b>малые лимиты</td><td><b>20 $</b>Pro, в нём Claude Code</td><td><span class="ru hard"><i></i><b>сложно</b></span>через API-агрегатор</td></tr>
+    <tr><td><span class="tier S">S</span></td><td><b>GPT</b>OpenAI</td><td><b>сайт, система</b>рядом с Claude</td><td><b>0 $</b>малые лимиты</td><td><b>8 $</b>Go, в нём Codex</td><td><span class="ru hard"><i></i><b>сложно</b></span>через API-агрегатор</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>Gemini</b>Google</td><td><b>сайт, бот</b>большие контексты</td><td><b>0 $</b>чат с лимитами</td><td><b>≈ 5 €</b>AI Plus, Европа</td><td><span class="ru hard"><i></i><b>сложно</b></span>не обслуживает Россию</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>DeepSeek</b>Китай</td><td><b>сайт, бот</b>дешевле лидеров</td><td><b>0 $</b>веб-чат</td><td><b>по API</b>от 0,15 $ за 1 млн токенов</td><td><span class="ru mid"><i></i><b>средне</b></span>агрегатор или GigaCode</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>Kimi</b>Moonshot, Китай</td><td><b>сайт, бот</b>сильна в задачах агента</td><td><b>0 $</b>веб-чат</td><td><b>по API</b>2 $ за 1 млн токенов</td><td><span class="ru mid"><i></i><b>средне</b></span>агрегатор или GigaCode</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>Grok</b>xAI</td><td><b>сайт, бот</b>есть в Cursor и Copilot</td><td><b>0 $</b>веб-чат</td><td><b>по API</b>2 $ за 1 млн токенов</td><td><span class="ru mid"><i></i><b>средне</b></span>через API-агрегатор</td></tr>
+    <tr><td><span class="tier">B</span></td><td><b>Алиса AI</b>Яндекс</td><td><b>тексты, простой код</b>чат, без режима кода</td><td><b>0 ₽</b>чат</td><td><b>—</b>подписки нет</td><td><span class="ru easy"><i></i><b>легко</b></span>Яндекс ID</td></tr>
+    <tr><td><span class="tier">B</span></td><td><b>GigaChat</b>Сбер</td><td><b>тексты, простой код</b>чат и API</td><td><b>0 ₽</b>API: 365 млн токенов</td><td><b>1 300 ₽</b>пакет API на месяц</td><td><span class="ru easy"><i></i><b>легко</b></span>Сбер ID</td></tr>
+  </table>
+
+  <div class="part"><b>Среды · где модель работает</b><span>агрегатор — несколько моделей в одной подписке</span></div>
+  <table class="r">
+    <colgroup><col class="t"><col style="width:27mm"><col style="width:33mm"><col style="width:31mm"><col style="width:31mm"><col></colgroup>
+    <tr><th></th><th>Среда</th><th>модели внутри</th><th>бесплатно</th><th>подписка от</th><th>из России</th></tr>
+    <tr><td><span class="tier S">S</span></td><td><b>Claude Code</b>Anthropic</td><td><b>Claude</b>или любые через API</td><td><b>нет</b>только по подписке</td><td><b>20 $</b>Pro</td><td><span class="ru mid"><i></i><b>средне</b></span>API-агрегатор в рублях</td></tr>
+    <tr><td><span class="tier S">S</span></td><td><b>Codex</b>OpenAI</td><td><b>GPT</b>приложение и терминал</td><td><b>0 $</b>малые лимиты</td><td><b>8 $</b>Go</td><td><span class="ru hard"><i></i><b>сложно</b></span>подписка через посредника</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>Cursor</b>Anysphere</td><td><b>несколько</b>редактор кода с агентом</td><td><b>0 $</b>агент «ограниченно»</td><td><b>8 $</b>Grok; с Claude — 30 $</td><td><span class="ru hard"><i></i><b>сложно</b></span>иностранная карта</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>GitHub Copilot</b>GitHub</td><td><b>Claude, GPT, Gemini</b>и ещё десяток</td><td><b>0 $</b>2 000 подсказок</td><td><b>10 $</b>Pro</td><td><span class="ru mid"><i></i><b>средне</b></span>бесплатный — без оплаты</td></tr>
+    <tr><td><span class="tier A">A</span></td><td><b>Antigravity</b>Google</td><td><b>Gemini, Claude</b>Claude — до 30.11</td><td><b>0 $</b>недельный лимит</td><td><b>≈ 22 €</b>Google AI Pro, Европа</td><td><span class="ru hard"><i></i><b>сложно</b></span>не обслуживает Россию</td></tr>
+    <tr><td><span class="tier">B</span></td><td><b>GigaCode</b>Сбер</td><td><b>DeepSeek, Qwen, Kimi</b>35+ моделей</td><td><b>0 ₽</b>лимиты не публикуют</td><td><b>—</b>для бизнеса от 1 699 ₽</td><td><span class="ru easy"><i></i><b>легко</b></span>вход через GitVerse</td></tr>
+    <tr><td><span class="tier">B</span></td><td><b>SourceCraft</b>Яндекс</td><td><b>модели Яндекса</b>внешние — в платных</td><td><b>0 ₽</b>500 нейрокредитов</td><td><b>1 190 ₽</b>Start</td><td><span class="ru easy"><i></i><b>легко</b></span>Яндекс ID, рубли</td></tr>
+  </table>
+
+  <div class="part"><b>Три пути из России</b><span>Anthropic, OpenAI и Google Россию не обслуживают</span></div>
+  <div class="three">
+    <div class="card">
+      <div class="t">1 · российская среда</div>
+      <h3>Работает напрямую</h3>
+      <ul>
+        <li><b>GigaCode:</b> gitverse.ru, расширение для VS Code или JetBrains.</li>
+        <li><b>SourceCraft:</b> sourcecraft.dev, вход через Яндекс ID.</li>
+        <li>Хватит для простой задачи — в пределах бесплатных лимитов.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="t">2 · API-агрегатор в рублях</div>
+      <h3>Один ключ к Claude, GPT, Gemini, DeepSeek</h3>
+      <ul>
+        <li>Оплата российской картой по факту работы, не подпиской.</li>
+        <li>Ключ подключается в Claude Code или Cursor.</li>
+        <li>Названий не даю: такие сервисы появляются и закрываются.</li>
+      </ul>
+    </div>
+    <div class="card dark">
+      <div class="t">3 · платёжный посредник</div>
+      <h3>Подписка за рубли</h3>
+      <p style="margin:0 0 1.5mm">Напрямую из России не выйдет: нужны зарубежная карта и VPN.</p>
+      <ul>
+        <li><b>Тариф</b> — минимальный, помесячно.</li>
+        <li><b>На баланс</b> — сумма на один платёж.</li>
+              </ul>
+    </div>
+  </div>
+  <div class="risk"><b>Риски путей 2 и 3:</b> дороже, чем на сайте · деньги на балансе посредника не защищены · аккаунт привязан к стране — риск на тебе. <b>Боты в Telegram</b> для агентской работы не годятся: это просто чат, с файлами на компьютере он не работает.</div>
+
+  <div class="src"><b>Актуальные цены</b> — поищи в интернете или спроси у чата, если уже им пользуешься.</div>
+
+  <div class="foot"><span>Не получается подключиться и памятка не помогла — разберём на консультации: <b>t.me/Yunusov_Pavel</b>, «Пришёл из курса VibeVuz, блок 03, консультация по подключению».</span><span>дальше · <b>блок 04</b></span></div>
+</div>
+</body>
+</html>

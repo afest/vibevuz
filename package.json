@@ -1,0 +1,29 @@
+{
+  "name": "vibevuz",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync-ds": "node scripts/sync-ds.mjs",
+    "predev": "node scripts/sync-ds.mjs",
+    "dev": "astro dev",
+    "prebuild": "node scripts/sync-ds.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "snapshots": "node scripts/snapshots.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "astro": "^7.4.13",
+    "cannon-es": "^0.20.0",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.187.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

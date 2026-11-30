@@ -1,0 +1,155 @@
+---
+// Страница блока курса — лист урока поверх сцены курса (эскиз урок-v2, T-818).
+// Страница есть только у блоков со status: опубликован. Текст — src/content/блоки/NN.md.
+import { getEntry, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Folder from '../../components/Folder.astro';
+import Poster from '../../components/Poster.astro';
+import WheelMenu from '../../components/WheelMenu.astro';
+import Feedback from '../../components/Feedback.astro';
+import PageTransition from '../../components/PageTransition.astro';
+import { feedbackReady } from '../../lib/feedback';
+import '../../styles/lesson.css';
+import { getBlocks, blockHref, PUB } from '../../lib/data';
+import { inline, plain, pad, ruDate } from '../../lib/text';
+
+export async function getStaticPaths() {
+  const blocks = await getBlocks();
+  return blocks.filter((b) => b.data.status === PUB).map((b) => ({ params: { slug: `blok-${pad(b.data.block)}` }, props: { id: b.id } }));
+}
+
+const blocks = await getBlocks();
+const b = blocks.find((x) => x.id === Astro.props.id)!;
+const d = b.data;
+const { Content, remarkPluginFrontmatter: fm } = await render(b);
+const toc: { id: string; n: string; text: string }[] = fm.toc || [];
+const lead: string = fm.lead || '';
+const nn = pad(d.block), total = pad(blocks.length);
+const next = blocks.find((x) => x.data.block === d.block + 1);
+const nextHref = next ? blockHref(next) : null;
+const prev = blocks.find((x) => x.data.block === d.block - 1);
+const prevHref = prev ? blockHref(prev) : null;
+const gift = d.handout ? await getEntry('раздачи', d.handout) : undefined;
+const giftReady = !!gift && gift.data.status === PUB && !!gift.data.pdf;
+const DOT = { 'стабильный': 'stable', 'средний': 'mid', 'быстро устаревает': 'fast' } as const;
+const CLASS_TIP = {
+  'стабильный': 'Стабильный блок: суть не устаревает, при обновлении заменяются только примеры инструментов. Дата на листе — когда текст сверяли в последний раз.',
+  'средний': 'Средний блок: команды и инструменты меняются, принцип — нет. Сверяется раз в квартал; дата на листе — когда текст сверяли в последний раз.',
+  'быстро устаревает': 'Быстро устаревает: цены, тарифы и интерфейсы меняются часто. Блок сверяется раз в месяц; дата на листе — когда текст сверяли в последний раз.',
+} as const;
+const readMin = d.read_min ?? d.minutes;
+const agent = d.needs_agent === false ? 'не нужен' : d.needs_agent ? 'нужен' : null;
+let n = toc.length + (d.video ? 1 : 0);
+const giftN = gift ? pad(++n) : '';
+// отзыв: под уроком — оценка; у последнего блока — отзыв о мини-курсе (T-850). Пока Google Форма не подключена — не выводится
+const fb = feedbackReady() ? (next ? 'урок' : 'курс') : null;
+const fbN = fb ? pad(++n) : '';
+const nextN = next ? pad(++n) : '';
+const title = `${plain(d.title)} — блок ${nn} бесплатного курса по вайбкодингу · VibeVuz`;
+---
+<Layout title={title} description={d.description || lead} og={`/og/blok-${nn}.jpg`} bodyClass="on-dark" jsFlag>
+<PageTransition slot="head" />
+
+<!-- переход стрелками между блоками: фон сразу размыт, боковые колонки приглушены — без вспышки фона до первой отрисовки -->
+<script is:inline>try{var s=sessionStorage.getItem('vv-switch');if(s)document.documentElement.classList.add('vv-switch','vv-switch-'+s)}catch(e){}</script>
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="/">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count">
+      {prevHref ? <a class="btn-icon" href={prevHref} data-switch="prev" aria-label={`Блок ${pad(prev!.data.block)}`} title={`Блок ${pad(prev!.data.block)}`}>←</a> : <button class="btn-icon" disabled aria-label="Предыдущего блока нет">←</button>}
+      <span class="num"><span class="nw">блок </span><b>{nn}</b> / {total}</span>
+      {nextHref ? <a class="btn-icon" href={nextHref} data-switch="next" aria-label={`Блок ${pad(next!.data.block)}`} title={`Блок ${pad(next!.data.block)}`}>→</a> : <button class="btn-icon" disabled aria-label="Следующего блока нет">→</button>}
+      <a class="btn-icon is-close" id="xBtn" href="/#course" aria-label="Закрыть урок и вернуться к курсу"></a></div>
+  </div>
+</div>
+
+<div class="desk">
+  <nav class="toc rv" id="toc" aria-label="Разделы урока">
+    <span class="t-label">в уроке</span>
+    <ol>
+      {d.video && <li><a href="#s-video"><span class="n">01</span>Видео · {d.video.duration}</a></li>}
+      {toc.map((t) => <li><a href={`#${t.id}`}><span class="n">{t.n}</span>{t.text}</a></li>)}
+      {gift && <li><a href="#s-handout"><span class="n">{giftN}</span>Раздача</a></li>}
+      {fb && <li><a href="#s-feedback"><span class="n">{fbN}</span>{fb === 'курс' ? 'Отзыв о курсе' : 'Оценка урока'}</a></li>}
+      {next && <li><a href="#next"><span class="n">{nextN}</span>Блок {pad(next.data.block)} →</a></li>}
+      <span class="tthumb" id="tthumb" aria-hidden="true"></span>
+    </ol>
+  </nav>
+
+  <article class="sheet on-light" id="sheet">
+    <div class="sh-corner rv"><span class="t-label">VibeVuz :: блок <b>{nn}</b> / {total}</span>{d.checked && <span class="t-label">проверено {ruDate(d.checked)}</span>}</div>
+    <h1 class="t-h1 sh-title rv" set:html={inline(d.title)} />
+    {lead && <p class="t-lead sh-lead rv">{lead}</p>}
+    <div class="sh-facts rv"><span class="tag"><i class={`dot ${DOT[d.class]}`}></i>{d.class}</span><button class="q" data-tip={CLASS_TIP[d.class]} aria-label={`Что значит «${d.class}»`}>?</button><span class="tag">≈ {readMin} мин чтения</span>{d.video && <span class="tag">видео {d.video.duration}</span>}{agent && <span class="tag">агент {agent}</span>}</div>
+
+    {d.video && (
+      <figure class="vcard rv" id="s-video">
+        <div class="vstage">
+          <img class="vposter" src={d.video.poster} alt={d.video.alt}>
+          <video class="vvid" id="vvid" preload="none" playsinline controls hidden src={d.video.file}></video>
+          <button class="vplay" id="vplay" aria-label={`Смотреть видео, ${d.video.duration}`}><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12z" fill="currentColor"/></svg></span>Смотреть <span class="dur">{d.video.duration}</span></button>
+        </div>
+        <figcaption><div><span class="t-label">видео :: {d.video.duration}</span><b>{d.video.title}</b></div>{d.video.caption && <span class="t-label">{d.video.caption}</span>}</figcaption>
+      </figure>
+    )}
+
+    <Content />
+
+    {gift && (
+      <section class="sec" id="s-handout">
+        <div class="gift on-dark rv">
+          <Poster gift={gift} tilt corner={`к блоку ${nn}`} fine="Бесплатно, без регистрации. Обновляется вместе с блоком курса — дата на первой странице." />
+          <div>
+            <span class="t-label">{giftN} · раздача :: без регистрации</span>
+            <h2 class="t-h3" set:html={inline(gift.data.title)} />
+            {gift.data.desc && <p>{gift.data.desc}</p>}
+            {giftReady
+              ? <div class="cta"><a class="btn btn-acc" href={gift.data.pdf} download data-goal="download_handout" data-goal-param={gift.id}>Скачать {gift.data.fmt}</a>{gift.data.html && <a class="btn btn-line" href={gift.data.html} target="_blank" rel="noopener" data-goal="open_handout" data-goal-param={gift.id}>Открыть лист</a>}</div>
+              : <div class="cta"><button class="btn btn-acc" disabled>Раздача готовится</button></div>}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {fb && <Feedback kind={fb} nn={nn} num={fbN} />}
+  </article>
+
+  <aside class="rail rv" aria-label="О блоке">
+    <span class="t-label rk">блок мини-курса</span>
+    <b class="rnum">{nn}<small>/ {total}</small></b>
+    <div class="rclass"><span class="tag"><i class={`dot ${DOT[d.class]}`}></i>{d.class}</span><button class="q" data-tip={CLASS_TIP[d.class]} aria-label={`Что значит «${d.class}»`}>?</button></div>
+    <dl class="rfacts"><div><dt>чтение</dt><dd>≈ {readMin} мин</dd></div>{d.video && <div><dt>видео</dt><dd>{d.video.duration}</dd></div>}{agent && <div><dt>агент</dt><dd>{agent}</dd></div>}{gift && <div><dt>раздача</dt><dd>{gift.data.fmt}</dd></div>}</dl>
+    <div class="rprog" data-min={readMin} data-next={next ? `дочитано — дальше практика и блок ${pad(next.data.block)}` : 'дочитано'}><div class="rp-top"><span class="t-label">прочитано</span><b id="rpPct">0%</b></div><i class="rp-bar"><s id="rpBar"></s></i><span class="t-label" id="rpLeft">≈ {readMin} мин до конца</span></div>
+  </aside>
+</div>
+
+{next && (
+  <div class="nb-wrap"><section class="nextb on-dark" id="next" aria-label="Следующий блок">
+    <div class="nb-txt">
+      <span class="t-label rv">{nextN} · дальше :: блок {pad(next.data.block)} / {total}</span>
+      <h2 class="t-h1 rv" set:html={inline(next.data.title)} />
+      <p class="t-lead rv">{next.data.out}</p>
+      {d.next_in && <p class="nb-in rv">{d.next_in}</p>}
+      {nextHref
+        ? <div class="cta rv"><button class="btn btn-acc" id="nbGo">Открыть блок {pad(next.data.block)} →</button><span class="t-label c-dim">или щёлкни по папке</span></div>
+        : <div class="cta rv"><button class="btn btn-acc" id="nbGo" disabled>Блок {pad(next.data.block)} готовится</button><span class="t-label c-dim">новые блоки — в t.me/vibevuz</span></div>}
+    </div>
+    <div class="nb-stage rv">
+      <Folder kind="блок" num={next.data.block} title={plain(next.data.title)} glyph={next.data.glyph} leafLabel="умеешь после блока" leafText={next.data.out}
+        tag={{ text: next.data.class, dot: DOT[next.data.class] }} time={`≈ ${next.data.minutes} мин`} core={next.data.core} href={nextHref}
+        cls="folder-peek" id="nbFolder" ariaLabel={nextHref ? `Открыть блок ${pad(next.data.block)} «${plain(next.data.title)}»` : `Блок ${pad(next.data.block)} «${plain(next.data.title)}» готовится`} />
+    </div>
+  </section></div>
+)}
+<footer class="foot t-label"><span>VibeVuz :: бесплатный мини-курс</span><span><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><a href="https://t.me/vibevuz" target="_blank" rel="noopener">t.me/vibevuz</a></footer>
+
+<WheelMenu here={1} />
+
+<script>
+  import '../../scripts/lesson.js';
+  import '../../scripts/feedback.js';
+</script>
+</Layout>

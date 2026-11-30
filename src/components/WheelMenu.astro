@@ -1,0 +1,15 @@
+---
+// Меню-колесо (.wmenu): сцены главной на дуге и их превью. Пункты строит скрипт src/scripts/menu.js из data-scenes.
+// На главной щелчок прокручивает к сцене, на других страницах — переходит на /#сцена.
+import { menuScenes } from '../lib/data';
+interface Props { here?: number; onHome?: boolean }
+const { here = 0, onHome = false } = Astro.props;
+const scenes = await menuScenes();
+---
+<div class="wmenu on-dark" id="wmenu" aria-hidden="true" tabindex="-1" data-scenes={JSON.stringify(scenes)} data-here={here} data-home={onHome ? '1' : ''}>
+  <div class="wm-ring"></div><div class="wm-hub"></div>
+  <button class="wm-close btn-icon btn-icon-l is-close" aria-label="Закрыть"></button>
+  <div class="wm-title">Меню<span>сцены сайта</span></div>
+  <div class="wm-hub2"></div>
+  <span class="t-label wm-hint">крути колесо или тяни · щелчок переносит к сцене · Esc — закрыть</span>
+</div>

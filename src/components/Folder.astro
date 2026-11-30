@@ -1,0 +1,35 @@
+---
+// Папка блока или папка статей — компонент .folder дизайн-системы. Без href — «в разработке»: красная бирка вместо времени, не открывается.
+// Пустой leafText — лист внутри без надписи (неготовая папка статей пустая).
+interface Props {
+  kind: string;             // «блок» | «папка»
+  num: number;
+  title: string;
+  glyph: number;
+  leafLabel: string;        // «умеешь после блока» | «внутри»
+  leafText: string;
+  tag: { text: string; dot?: string };
+  time: string;             // «≈ 8 мин»
+  core?: boolean;
+  href?: string | null;
+  cls?: string;
+  id?: string;
+  ariaLabel?: string;
+  data?: Record<string, string>;
+}
+const { kind, num, title, glyph, leafLabel, leafText, tag, time, core, href, cls = '', id, ariaLabel, data = {} } = Astro.props;
+const nn = String(num).padStart(2, '0');
+const attrs = Object.fromEntries(Object.entries(data).map(([k, v]) => ['data-' + k, v]));
+---
+<a class:list={['folder', cls, { core, 'is-soon': !href }]} href={href || undefined} id={id} draggable="false"
+   aria-label={ariaLabel} aria-disabled={href ? undefined : 'true'} {...attrs}>
+  <span class="shade"></span>
+  <span class="leaf l1"><i class="sg"><i class="sg"><i class="sg"></i></i></i></span>
+  <span class="leaf l2"><i class="sg"><i class="sg">{leafText && <span class="lt"><b>{leafLabel}</b>{leafText}</span>}</i></i></span>
+  <span class="cover"><span class="grain"></span>
+    <span class="ctop"><span class="t-stamp">{kind} · N°{nn}</span><svg viewBox="0 0 56 56"><use href={`#g${glyph}`} /></svg></span>
+    <span class="cnum">{nn}</span>
+    <span class="ctitle">{title}</span>
+    <span class="cbot"><span class="tag tag-s">{tag.dot && <i class={`dot ${tag.dot}`}></i>}{tag.text}</span>{href ? <span class="t-stamp">{time}</span> : <span class="tag tag-s tag-err">в разработке</span>}</span>
+  </span>
+</a>

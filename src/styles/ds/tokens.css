@@ -1,0 +1,125 @@
+/* КОПИЯ — не править. Источник: 1-Projects/vibevuz/дизайн-система/. Обновляется npm run sync-ds (сам перед dev и build). */
+/* VibeVuz — токены дизайн-системы, v1.7 · 30.11.2026.
+   Единственный источник значений: сайт, раздачи и эскизы подключают этот файл, а не копируют.
+   Правила, компоненты и порядок изменений — README.md и журнал.md рядом. */
+
+:root{
+  /* ---------- палитра (база — Electric Editorial блога) ---------- */
+  --bg:#F5F2FF;      /* молочный: фон светлых сцен */
+  --surf:#FFFFFF;    /* белая поверхность: лист, рамка, карточка */
+  --surf2:#E8E2FF;   /* сиреневая подложка: кейс автора, дорожки */
+  --surf3:#D9D1FF;   /* сиреневый лист под обложкой папки */
+  --ink:#0C0B13;     /* графит: тёмные сцены, текст на светлом */
+  --dark0:#100E1C;   /* глубже графита: низ градиента тёмной папки, фон превью */
+  --dark2:#171529;   /* второй тёмный: панели на тёмном */
+  --dark3:#221F3A;   /* третий тёмный: верх градиента тёмной папки, бирки */
+  --text:#2A2738;    /* основной текст абзацев на светлом */
+  --mut:#4D4863;     /* второстепенный текст на светлом */
+  --dim:#8B85A6;     /* метки и подписи на светлом */
+  --acc:#805CFF;     /* ультрафиолет: акцент на светлом, заливка кнопки */
+  --acc-l:#A892FF;   /* светлый акцент: акцент-текст на тёмном */
+  --err:#E0405A;     /* ошибка на светлом (нет в системе блога, добавлено T-822) */
+  --err-l:#FF8FA3;   /* ошибка на тёмном */
+  --white:#FFFFFF;
+
+  /* прозрачные — производные от палитры через color-mix: поменял базовый цвет — следом меняются линии, подложки, свечения */
+  --line:color-mix(in srgb,var(--ink) 10%,transparent);        /* линия на светлом */
+  --line-2:color-mix(in srgb,var(--ink) 18%,transparent);      /* линия сильнее: пунктир строк, рамка поля */
+  --d-mut:color-mix(in srgb,var(--bg) 70%,transparent);        /* второстепенный текст на тёмном */
+  --d-dim:color-mix(in srgb,var(--bg) 42%,transparent);        /* метки на тёмном */
+  --d-faint:color-mix(in srgb,var(--bg) 32%,transparent);      /* неактивные пункты меню-колеса */
+  --d-line:color-mix(in srgb,var(--bg) 12%,transparent);       /* линия на тёмном */
+  --d-line-2:color-mix(in srgb,var(--bg) 24%,transparent);     /* линия сильнее на тёмном */
+  --glass-d:color-mix(in srgb,var(--dark2) 72%,transparent);   /* стекло контролов шапки над тёмным */
+  --glass-l:color-mix(in srgb,var(--surf) 78%,transparent);    /* стекло контролов шапки над светлым */
+  --veil:color-mix(in srgb,var(--ink) 55%,transparent);        /* вуаль под меню */
+  --acc-soft:color-mix(in srgb,var(--acc) 20%,transparent);    /* подложка активного пункта */
+  --acc-line:color-mix(in srgb,var(--acc) 45%,transparent);    /* рамка при наведении на карточку-кнопку */
+  --acc-l-line:color-mix(in srgb,var(--acc-l) 70%,transparent);/* рамка выбранного превью на тёмном */
+  --glow:radial-gradient(circle,color-mix(in srgb,var(--acc) 40%,transparent),transparent 65%); /* световое поле под объектом */
+
+  /* ---------- типографика: один шрифт, Inter Tight ---------- */
+  --font:"Inter Tight",Inter,system-ui,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  /* заголовки — 500 строчными; шкала тянется от 360 до 1440 */
+  --fs-mega:clamp(3.4rem,1.4rem + 7vw,8.5rem);
+  --fs-display:clamp(3rem,1.94rem + 4.5vw,6rem);
+  --fs-h1:clamp(2.25rem,1.63rem + 2.63vw,4rem);
+  --fs-h2:clamp(1.875rem,1.48rem + 1.69vw,3rem);
+  --fs-h3:clamp(1.5rem,1.3rem + 1vw,2.25rem);
+  --fs-lead:1.25rem;  /* 20 */
+  --fw-head:500;      /* жирность заголовков и крупных цифр: у сайта 500, у системы блога 800 */
+  /* текст и интерфейс */
+  --fs-body:1.125rem; /* 18 — абзац */
+  --fs-text:1.0625rem;/* 17 — пункты списков и шаги внутри листа */
+  --fs-btn:1.0625rem; /* 17 — кнопка */
+  --fs-ui-l:1rem;     /* 16 — крупный элемент интерфейса: чип-выбор, кнопка видео */
+  --fs-ui:.9375rem;   /* 15 — меню, оглавление, строки фактов */
+  --fs-sm:.875rem;    /* 14 — поповер, мелкий интерфейс */
+  --fs-xs:.8125rem;   /* 13 — счётчики, переключатель */
+  --fs-label:.75rem;  /* 12 — метка интерфейса */
+  --fs-tag:.6875rem;  /* 11 — бирка-пилюля */
+  --fs-micro:.625rem; /* 10 — надписи на предметах: папка, постер */
+
+  /* ---------- отступы: шкала 4 ---------- */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:64px; --sp-9:96px;
+
+  /* ---------- радиусы ---------- */
+  --r-1:6px;    /* бумага: постер, бирка формата */
+  --r-2:10px;   /* элемент внутри контрола */
+  --r-3:14px;   /* контрол, поповер, ячейка таблицы */
+  --r-4:18px;   /* строка-карточка, окно видео, превью */
+  --r-5:24px;   /* карточка-сцена: рамка, форма, кейс, практика, раздача */
+  --r-6:28px;   /* лист урока */
+  --r-pill:999px;
+
+  /* ---------- тени: на светлом — фиолетовые, на тёмном — чёрные ---------- */
+  --sh-1:0 10px 30px rgba(70,40,170,.12);
+  --sh-2:0 24px 50px rgba(70,40,170,.16);
+  --sh-3:0 30px 70px rgba(40,20,110,.22);
+  --sh-d-1:0 16px 40px rgba(0,0,0,.30);
+  --sh-d-2:0 30px 70px rgba(0,0,0,.45);
+  --sh-d-3:0 50px 140px rgba(0,0,0,.55);
+  --sh-pop:0 24px 50px rgba(12,11,19,.3);
+  --sh-acc:0 18px 40px color-mix(in srgb,var(--acc) 35%,transparent);
+  --sh-acc-h:0 24px 50px color-mix(in srgb,var(--acc) 50%,transparent);
+
+  /* ---------- движение ---------- */
+  --ease-out:cubic-bezier(.16,1,.3,1);     /* всё, что появляется и едет: проявление, ползунки, панели */
+  --ease-in:cubic-bezier(.55,.085,.68,.53);/* уход: закрытие листа, исчезновение */
+  --ease-io:cubic-bezier(.65,0,.35,1);     /* перетекание индикатора между пунктами */
+  --t-fast:.25s;  /* цвет, рамка, наведение, нажатие */
+  --t-base:.35s;  /* мелкое движение, появление подсказки */
+  --t-slow:.55s;  /* ползунок, проявление волной, панель меню, папка, постер */
+  --t-scene:.9s;  /* смена сцены под листом */
+  --stagger:.08s; /* шаг волны проявления */
+
+  /* ---------- сетка и поля ---------- */
+  --pad:clamp(16px,2.4vw,32px); /* поле страницы: 16 на 360, 32 от 1340 */
+  --head:72px;                  /* высота шапки; 64 на телефоне */
+  --wrap:1240px;                /* максимальная ширина контента сцены */
+  --sheet:820px;                /* ширина листа урока */
+  --side:220px;                 /* оглавление и рельс */
+
+  /* ---------- фактура ---------- */
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (max-width:760px){ :root{ --head:64px } }
+
+/* ---------- смысловые токены поверхности ----------
+   Компоненты красятся ими, а не цветами палитры: тогда один компонент работает и на светлом, и на тёмном.
+   Светлая поверхность — по умолчанию; тёмную включает класс .on-dark на контейнере. */
+:root,.on-light{
+  --fg:var(--ink); --fg-body:var(--text); --fg-mut:var(--mut); --fg-dim:var(--dim); --fg-acc:var(--acc); --fg-err:var(--err);
+  --bd:var(--line); --bd-2:var(--line-2); --bd-btn:var(--ink);
+  --ctl:var(--glass-l); --ctl-solid:var(--surf);
+  --field-line:color-mix(in srgb,var(--acc) 18%,transparent);
+  --field-line-h:color-mix(in srgb,var(--acc) 50%,transparent);   /* линейки поля при наведении (v1.6) */
+}
+.on-dark{
+  --fg:var(--white); --fg-body:var(--d-mut); --fg-mut:var(--d-mut); --fg-dim:var(--d-dim); --fg-acc:var(--acc-l); --fg-err:var(--err-l);
+  --bd:var(--d-line); --bd-2:var(--d-line-2); --bd-btn:color-mix(in srgb,var(--bg) 40%,transparent);
+  --ctl:var(--glass-d); --ctl-solid:var(--dark2);
+  --field-line:color-mix(in srgb,var(--acc-l) 22%,transparent);
+  --field-line-h:color-mix(in srgb,var(--acc-l) 55%,transparent);
+}

@@ -1,0 +1,86 @@
+/* Страница урока VibeVuz — сцена курса под листом, стол «оглавление · лист · рельс», переход к следующему блоку.
+   Перенесено из эскиза эскиз/урок-v2.html (T-818, T-822). Компоненты и токены — src/styles/ds/. */
+html{background:var(--ink)}
+/* overflow-x: clip, а не hidden: hidden делает body контейнером прокрутки, и оглавление с рельсом перестают прилипать */
+body{background:var(--ink);overflow-x:clip}
+
+/* ---------- сцена курса под листом ---------- */
+.backdrop{position:fixed;inset:-120px;z-index:0;background:var(--ink) url(/img/scenes/scene-02.jpg) center 40%/cover no-repeat;transition:filter var(--t-scene) var(--ease-out),opacity var(--t-scene) var(--ease-out)}
+.backdrop.dim{filter:blur(22px) brightness(.7);opacity:.5}
+.closing .backdrop{filter:none;opacity:1;transition-duration:var(--t-slow)}
+/* смена блока стрелками: фон остаётся размытым, оглавление и рельс только чуть гаснут и возвращаются */
+/* смена блока стрелками (переход между страницами, общие правила — components/PageTransition.astro):
+   новая страница с первого кадра готова — фон размыт, лист и текст на месте; старый лист уезжает и гаснет,
+   новый одновременно въезжает с другой стороны, всё остальное плавно перетекает */
+.vv-switch .backdrop{filter:blur(22px) brightness(.7);opacity:.5;transition:none}
+.vv-switch .sheet{visibility:visible}
+.vv-switch .rv{opacity:1;transform:none;transition:none}
+.vv-switch .sheet,.vv-leaving .sheet{view-transition-name:vv-sheet}
+@media (prefers-reduced-motion:no-preference){
+  html.vv-switch::view-transition-group(vv-sheet){animation:none}
+  html.vv-switch-next::view-transition-old(vv-sheet){animation:vv-out-l .55s cubic-bezier(.4,0,.2,1) both}
+  html.vv-switch-next::view-transition-new(vv-sheet){animation:vv-in-r .55s cubic-bezier(.4,0,.2,1) both}
+  html.vv-switch-prev::view-transition-old(vv-sheet){animation:vv-out-r .55s cubic-bezier(.4,0,.2,1) both}
+  html.vv-switch-prev::view-transition-new(vv-sheet){animation:vv-in-l .55s cubic-bezier(.4,0,.2,1) both}
+  @keyframes vv-out-l{to{transform:translateX(-90px);opacity:0}}
+  @keyframes vv-out-r{to{transform:translateX(90px);opacity:0}}
+  @keyframes vv-in-r{from{transform:translateX(90px);opacity:0}}
+  @keyframes vv-in-l{from{transform:translateX(-90px);opacity:0}}
+}
+
+/* ---------- стол: оглавление · лист · рельс ---------- */
+.desk{position:relative;z-index:2;display:grid;grid-template-columns:var(--side) minmax(0,var(--sheet)) var(--side);justify-content:space-between;align-items:start;gap:32px;padding:calc(var(--head) + 24px) var(--pad) 0}
+.toc,.rail{position:sticky;top:calc(var(--head) + 40px)}
+.sheet{will-change:transform}
+.js .sheet{visibility:hidden}
+.sheet.flying{box-shadow:none}
+.sh-facts{display:none}
+
+/* ---------- отзыв под уроком (T-850): только раскладка, компоненты — .chips, .field, .btn ---------- */
+.fb-form{display:grid;gap:28px;max-width:640px;margin-top:24px}
+.fb-form[hidden],.fb-done[hidden]{display:none}
+.fb-form .cta{margin-top:4px}
+
+/* ---------- дальше: папка следующего блока на сцене курса ---------- */
+.nb-wrap{position:relative;z-index:2;overflow-x:clip}
+.nextb{z-index:2;padding:clamp(96px,12vw,160px) var(--pad) clamp(64px,8vw,110px);max-width:var(--wrap);margin:0 auto;transition:opacity var(--t-base)}
+.foot{position:relative;z-index:2;transition:opacity var(--t-base)}
+.closing .nextb,.closing .foot{opacity:0}
+/* оглавление и рельс закреплены на месте до самого низа страницы; «Блок 02» стоит в колонке листа, чтобы они на него не наезжали */
+@media (min-width:1100px){
+  .toc{position:fixed;left:var(--pad);top:calc(var(--head) + 40px);width:200px;z-index:3}
+  .sheet{grid-column:2}
+  .nextb{max-width:none;margin:0 var(--pad) 0 calc(var(--pad) + 228px);padding-left:0;padding-right:0;gap:clamp(32px,4vw,64px)}
+  .nb-stage{margin-right:clamp(0px,4vw,60px)}
+}
+@media (min-width:1280px){
+  .toc{width:var(--side)}
+  .rail{position:fixed;right:var(--pad);top:calc(var(--head) + 40px);width:var(--side);z-index:3}
+  .nextb{max-width:min(var(--sheet),calc(100% - 2 * (var(--pad) + 252px)));margin:0 auto}
+}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1279px){
+  .desk{grid-template-columns:200px minmax(0,1fr);gap:28px}
+  .rail{display:none}
+  .sh-facts{display:flex}
+}
+@media (max-width:1099px){
+  .bar{background:rgba(12,11,19,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .desk{grid-template-columns:minmax(0,1fr);padding-top:calc(var(--head) + 66px)}
+  .toc{position:fixed;top:var(--head);left:0;right:0;z-index:40;height:50px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:rgba(12,11,19,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--d-line);border-bottom:1px solid var(--d-line);padding:0 var(--pad)}
+  .toc::-webkit-scrollbar{display:none}
+  .toc > .t-label{display:none}
+  .toc ol{flex-direction:row;margin:0;height:100%;align-items:center;width:max-content;gap:2px}
+  .toc a{display:flex;gap:6px;white-space:nowrap;padding:7px 12px;font-size:var(--fs-sm)}
+  .tthumb{box-shadow:inset 0 -2px 0 var(--acc)}
+  .sec{scroll-margin-top:calc(var(--head) + 70px)}
+}
+
+/* шапка урока на телефоне: ← блок NN / 09 → и крестик должны влезть рядом с логотипом и меню */
+@media (max-width:760px){
+  .chrome .count{gap:6px}
+  .chrome .count .btn-icon{width:34px;height:34px}
+  .chrome .count .num{padding:7px 8px}
+}
+@media (max-width:400px){ .chrome .count .nw{display:none} }

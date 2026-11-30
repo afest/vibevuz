@@ -1,0 +1,72 @@
+---
+// Статья: лист поверх сцены статей, оглавление по разделам, в конце — папка блока курса, в который статья ведёт.
+// Файл — src/content/статьи/<имя>.md (разметка — как у урока, src/lib/rehype-lesson.mjs). Страница есть только при status: опубликован.
+import { render } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import Folder from '../../../components/Folder.astro';
+import WheelMenu from '../../../components/WheelMenu.astro';
+import '../../../styles/lesson.css';
+import { getArticles, getBlocks, getFolders, blockHref } from '../../../lib/data';
+import { inline, plain, pad, ruDate } from '../../../lib/text';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((a) => ({ params: { folder: a.data.folder, slug: a.id }, props: { id: a.id } }));
+}
+const a = (await getArticles()).find((x) => x.id === Astro.props.id)!;
+const d = a.data;
+const folder = (await getFolders()).find((f) => f.id === d.folder);
+const { Content, remarkPluginFrontmatter: fm } = await render(a);
+const toc: { id: string; n: string; text: string }[] = fm.toc || [];
+const lead: string = fm.lead || '';
+const block = d.block ? (await getBlocks()).find((b) => b.data.block === d.block) : undefined;
+const bHref = block ? blockHref(block) : null;
+const DOT = { 'стабильный': 'stable', 'средний': 'mid', 'быстро устаревает': 'fast' } as const;
+const nextN = pad(toc.length + 1);
+---
+<Layout title={`${plain(d.title)} · VibeVuz`} description={d.description || lead} bodyClass="on-dark" jsFlag>
+<div class="backdrop" id="backdrop" aria-hidden="true" style="background-image:url(/img/scenes/scene-04.jpg)"></div>
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="/">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count"><span class="num">{folder ? folder.data.title : 'статья'}</span><a class="btn-icon is-close" id="xBtn" href={folder?.href || '/#articles'} aria-label="Закрыть статью"></a></div>
+  </div>
+</div>
+<div class="desk">
+  <nav class="toc rv" id="toc" aria-label="Разделы статьи">
+    <span class="t-label">в статье</span>
+    <ol>
+      {toc.map((t) => <li><a href={`#${t.id}`}><span class="n">{t.n}</span>{t.text}</a></li>)}
+      {block && <li><a href="#next"><span class="n">{nextN}</span>Блок {pad(block.data.block)} →</a></li>}
+      <span class="tthumb" id="tthumb" aria-hidden="true"></span>
+    </ol>
+  </nav>
+  <article class="sheet on-light" id="sheet">
+    <div class="sh-corner rv"><span class="t-label">VibeVuz :: статья{folder ? ` · ${folder.data.title}` : ''}</span>{d.checked && <span class="t-label">проверено {ruDate(d.checked)}</span>}</div>
+    <h1 class="t-h1 sh-title rv" set:html={inline(d.title)} />
+    {lead && <p class="t-lead sh-lead rv">{lead}</p>}
+    <Content />
+  </article>
+</div>
+{block && (
+  <div class="nb-wrap"><section class="nextb on-dark" id="next" aria-label="Блок курса">
+    <div class="nb-txt">
+      <span class="t-label rv">{nextN} · в курсе :: блок {pad(block.data.block)}</span>
+      <h2 class="t-h1 rv" set:html={inline(block.data.title)} />
+      <p class="t-lead rv">{block.data.out}</p>
+      {bHref
+        ? <div class="cta rv"><a class="btn btn-acc" id="nbGo" href={bHref}>Открыть блок {pad(block.data.block)} →</a><span class="t-label c-dim">бесплатно, без регистрации</span></div>
+        : <div class="cta rv"><button class="btn btn-acc" id="nbGo" disabled>Блок {pad(block.data.block)} готовится</button></div>}
+    </div>
+    <div class="nb-stage rv">
+      <Folder kind="блок" num={block.data.block} title={plain(block.data.title)} glyph={block.data.glyph} leafLabel="умеешь после блока" leafText={block.data.out}
+        tag={{ text: block.data.class, dot: DOT[block.data.class] }} time={`≈ ${block.data.minutes} мин`} core={block.data.core} href={bHref} cls="folder-peek" id="nbFolder" />
+    </div>
+  </section></div>
+)}
+<footer class="foot t-label"><span>VibeVuz :: статьи</span><span><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><a href="https://t.me/vibevuz" target="_blank" rel="noopener">t.me/vibevuz</a></footer>
+<WheelMenu here={3} />
+<script>
+  import '../../../scripts/lesson.js';
+</script>
+</Layout>

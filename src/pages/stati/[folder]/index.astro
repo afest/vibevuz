@@ -1,0 +1,58 @@
+---
+// Папка статей: лист со списком готовых статей темы. Страница появляется, когда в папке есть хотя бы одна статья со status: опубликован.
+import Layout from '../../../layouts/Layout.astro';
+import WheelMenu from '../../../components/WheelMenu.astro';
+import '../../../styles/lesson.css';
+import { getFolders, articleHref } from '../../../lib/data';
+import { pad, plain, plural } from '../../../lib/text';
+
+export async function getStaticPaths() {
+  return (await getFolders()).filter((f) => f.href).map((f) => ({ params: { folder: f.id }, props: { id: f.id } }));
+}
+const folders = await getFolders();
+const f = folders.find((x) => x.id === Astro.props.id)!;
+const planned = f.titles.slice(f.pub.length);
+const n = f.pub.length;
+---
+<Layout title={`${f.data.title} — статьи о вайбкодинге · VibeVuz`} description={`${n} ${plural(n, 'статья', 'статьи', 'статей')} по теме «${f.data.title}»: ${f.pub.map((a) => plain(a.data.title)).join(' · ')}.`} bodyClass="on-dark" jsFlag>
+<div class="backdrop" id="backdrop" aria-hidden="true" style="background-image:url(/img/scenes/scene-04.jpg)"></div>
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="/">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count"><span class="num">папка <b>{pad(f.data.num)}</b> / {pad(folders.length)}</span><a class="btn-icon is-close" id="xBtn" href="/#articles" aria-label="Закрыть папку и вернуться к статьям"></a></div>
+  </div>
+</div>
+<div class="desk">
+  <nav class="toc rv" id="toc" aria-label="Статьи папки">
+    <span class="t-label">в папке</span>
+    <ol>
+      {f.pub.map((a, i) => <li><a href={`#a-${pad(i + 1)}`}><span class="n">{pad(i + 1)}</span>{plain(a.data.title)}</a></li>)}
+      <span class="tthumb" id="tthumb" aria-hidden="true"></span>
+    </ol>
+  </nav>
+  <article class="sheet on-light" id="sheet">
+    <div class="sh-corner rv"><span class="t-label">VibeVuz :: папка <b>{pad(f.data.num)}</b> / {pad(folders.length)}</span><span class="t-label">{n} {plural(n, 'статья', 'статьи', 'статей')}</span></div>
+    <h1 class="t-h1 sh-title rv">{f.data.title}</h1>
+    {f.pub.map((a, i) => (
+      <section class="sec" id={`a-${pad(i + 1)}`}>
+        <span class="t-label rv"><b>{pad(i + 1)}</b> · статья{a.data.read_min ? ` · ≈ ${a.data.read_min} мин` : ''}</span>
+        <h2 class="t-h3 rv"><a href={articleHref(a)}>{plain(a.data.title)}</a></h2>
+        {a.data.description && <p class="rv">{a.data.description}</p>}
+        <p class="rv"><a class="btn btn-text" href={articleHref(a)}>Читать →</a></p>
+      </section>
+    ))}
+    {planned.length > 0 && (
+      <section class="sec">
+        <span class="t-label rv">ещё пишутся</span>
+        <ul class="checks">{planned.map((t) => <li class="rv"><i>✓</i>{t}</li>)}</ul>
+      </section>
+    )}
+  </article>
+</div>
+<footer class="foot t-label"><span>VibeVuz :: статьи</span><span><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><a href="https://t.me/vibevuz" target="_blank" rel="noopener">t.me/vibevuz</a></footer>
+<WheelMenu here={3} />
+<script>
+  import '../../../scripts/lesson.js';
+</script>
+</Layout>

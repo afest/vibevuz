@@ -1,0 +1,29 @@
+---
+// Плашка согласия на cookie (компонент .consent дизайн-системы). Метрика включается только после «Принять».
+// Открыть снова — любая кнопка с атрибутом data-consent-open (ссылка «Cookie» в подвале).
+---
+<div class="consent on-dark" id="consent" role="dialog" aria-label="Согласие на cookie" hidden>
+  <p>Сайт использует cookie и Яндекс Метрику, чтобы понимать, какие блоки курса читают и где застревают. Метрика включится, только если нажмёте «Принять». Подробнее — <a href="/politika/">политика</a> и <a href="/soglasie/">согласие</a>.</p>
+  <div class="acts"><button class="btn btn-acc" id="consentYes">Принять</button><button class="btn btn-line" id="consentNo">Только необходимое</button></div>
+</div>
+<script>
+  const box = document.getElementById('consent');
+  const KEY = 'vv-consent';
+  const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+  const set = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
+  if (box) {
+    if (!get()) box.hidden = false;
+    document.getElementById('consentYes')?.addEventListener('click', () => {
+      set('yes'); box.hidden = true;
+      (window as any).vvStartMetrika?.();
+    });
+    document.getElementById('consentNo')?.addEventListener('click', () => {
+      const was = get(); set('no'); box.hidden = true;
+      if (was === 'yes' && (window as any).__ymStarted) location.reload();   // счётчик уже запущен на этой странице — перезагрузка его выключает
+    });
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest?.('[data-consent-open]');
+      if (t) { e.preventDefault(); box.hidden = false; (document.getElementById('consentYes') as HTMLElement)?.focus(); }
+    });
+  }
+</script>

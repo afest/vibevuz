@@ -1,0 +1,14 @@
+# секреты — никогда в git
+.env
+.env.*
+!.env.example
+
+# зависимости и сборка
+node_modules/
+dist/
+.astro/
+
+# служебное
+.DS_Store
+Thumbs.db
+*.log

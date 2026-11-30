@@ -1,0 +1,37 @@
+---
+// Переходы между страницами главная ↔ урок ↔ урок (30.11). Ставится в <head> обеих страниц: slot="head".
+// По умолчанию — плавная смена кадра. Если уходящая страница оставила в sessionStorage «vv-wipe» с точкой {x, y}
+// (крестик урока, папка блока), новая страница проявляется кругом из этой точки, как волна по воде, поверх старой.
+// Смена блока стрелками — своё правило в lesson.css (лист уезжает и въезжает, «vv-switch»).
+// Браузеры без переходов между страницами (Firefox) переходят как раньше, резко.
+---
+<script is:inline>
+// пришли по ссылке с якорем (/#course после закрытия урока) — сразу на месте, без плавной докрутки от первой сцены:
+// иначе в волне видно, как страница едет к сцене
+if (location.hash) {
+  var hs = document.documentElement.style; hs.scrollBehavior = 'auto';
+  addEventListener('load', function () { setTimeout(function () { hs.scrollBehavior = ''; }, 100); });
+}
+addEventListener('pagereveal', function (e) {
+  var w = null;
+  try { w = JSON.parse(sessionStorage.getItem('vv-wipe') || 'null'); sessionStorage.removeItem('vv-wipe'); } catch (_) {}
+  if (!w || !e.viewTransition) return;
+  var h = document.documentElement;
+  h.style.setProperty('--vt-x', w.x + 'px'); h.style.setProperty('--vt-y', w.y + 'px');
+  h.classList.add('vv-wipe');
+  e.viewTransition.finished.finally(function () { h.classList.remove('vv-wipe'); });
+});
+</script>
+<style is:global>
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+  /* волна: новая страница раскрывается кругом из точки щелчка, старая стоит под ней не двигаясь */
+  html.vv-wipe::view-transition-old(root){animation:none}
+  html.vv-wipe::view-transition-new(root){animation:vv-wipe .8s cubic-bezier(.65,0,.35,1) both}
+  @keyframes vv-wipe{
+    from{clip-path:circle(0 at var(--vt-x) var(--vt-y))}
+    to{clip-path:circle(150vmax at var(--vt-x) var(--vt-y))}
+  }
+}
+</style>

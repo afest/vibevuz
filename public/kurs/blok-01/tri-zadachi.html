@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три задачи для агента — VibeVuz, блок 01</title>
+<!-- Цвет, шрифт, радиусы — токены сайта: копия дизайн-системы в /ds/ (npm run sync-ds). Здесь — только раскладка листа A4.
+     Переведён на токены 25.11 (T-842), до этого — свой :root и запасной шрифт. -->
+<link rel="stylesheet" href="../../ds/fonts.css">
+<link rel="stylesheet" href="../../ds/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--surf); color: var(--ink); font-family: var(--font); }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto; padding: 16mm 16mm 14mm; display: flex; flex-direction: column; background: var(--surf); }
+  @media screen { body { background: var(--bg); padding: 24px 0; } .page { box-shadow: var(--sh-2); border-radius: var(--r-1); } }
+  .top { display: flex; justify-content: space-between; font-size: 9pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .top span:last-child { color: var(--dim); }
+  h1 { margin: 10mm 0 2mm; font-size: 34pt; font-weight: var(--fw-head); letter-spacing: -.045em; line-height: .98; }
+  h1 em { font-style: normal; color: var(--acc); }
+  table { table-layout: fixed; }
+  .lead { margin-top: 5mm; font-size: 11pt; color: var(--text); line-height: 1.45; max-width: 150mm; }
+  .step { margin-top: 7mm; font-size: 8.5pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+  .list { margin-top: 3mm; border-top: 1px solid var(--line); }
+  .list div { height: 8.5mm; border-bottom: 1px solid var(--line); font-size: 8.5pt; color: var(--dim); padding-top: 2.5mm; }
+  table { width: 100%; border-collapse: collapse; margin-top: 3mm; font-size: 9.5pt; }
+  th { text-align: left; font-size: 8pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding: 0 2mm 2mm 0; vertical-align: bottom; }
+  td { border: 1px solid var(--line); height: 19mm; vertical-align: top; padding: 2mm; color: var(--dim); font-size: 8pt; }
+  td.n { width: 9mm; font-size: 14pt; font-weight: var(--fw-head); color: var(--ink); text-align: center; vertical-align: middle; }
+  td.pick { width: 15mm; text-align: center; vertical-align: middle; }
+  .box { display: inline-block; width: 7mm; height: 7mm; border: 1.5pt solid var(--acc); border-radius: 1.5mm; }
+  .hint { margin-top: 6mm; display: flex; gap: 5mm; }
+  .hint div { flex: 1; background: var(--bg); border-radius: 3mm; padding: 4mm; font-size: 9pt; line-height: 1.4; }
+  .hint b { display: block; font-size: 10pt; margin-bottom: 1mm; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 9pt; border-top: 1.5pt solid var(--ink); padding-top: 3mm; }
+  .foot b { color: var(--acc); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span>VibeVuz · блок 01 · агент — не чат</span><span>[ раздача · проверено 23.11.2026 ]</span></div>
+
+  <h1>Три задачи<br>для <em>агента</em></h1>
+  <div class="lead">Пятнадцать минут, агент не нужен. На выходе — три задачи из твоей работы и одна отмеченная. С ней идёшь в блок 02.</div>
+
+  <div class="step">Шаг 1 · всё, что повторяется хотя бы раз в неделю</div>
+  <div class="list"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div></div>
+
+  <div class="step">Шаг 2 · три самых раздражающих</div>
+  <table>
+    <colgroup><col style="width:9mm"><col style="width:58mm"><col style="width:26mm"><col style="width:30mm"><col style="width:30mm"><col style="width:15mm"></colgroup>
+    <tr><th></th><th>Задача</th><th>Сколько времени в неделю</th><th>Где лежат данные</th><th>Что на выходе</th><th>Отдаю первой</th></tr>
+    <tr><td class="n">1</td><td></td><td></td><td>файлы, таблица, почта…</td><td>файл, страница, сообщение</td><td class="pick"><span class="box"></span></td></tr>
+    <tr><td class="n">2</td><td></td><td></td><td></td><td></td><td class="pick"><span class="box"></span></td></tr>
+    <tr><td class="n">3</td><td></td><td></td><td></td><td></td><td class="pick"><span class="box"></span></td></tr>
+  </table>
+
+  <div class="hint">
+    <div><b>Повторяется часто</b>Раз в неделю и чаще. Разовую задачу проще сделать руками.</div>
+    <div><b>Данные уже есть</b>Выгрузка, таблица, папка с файлами. Агенту есть с чем работать.</div>
+    <div><b>Результат видно глазами</b>Файл, страница, сообщение. Сразу понятно, получилось или нет.</div>
+  </div>
+
+  <div class="foot"><span>Отметь одну задачу — она станет задачей на одну страницу.</span><span>дальше · <b>блок 02 «Своя задача и её размер»</b></span></div>
+</div>
+</body>
+</html>

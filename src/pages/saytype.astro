@@ -1,0 +1,122 @@
+---
+// Страница программы SayType (T-845): лист поверх сцены раздач, оглавление, рельс с фактами и кнопкой скачивания,
+// внизу — блок курса, где программа упомянута. Текст — src/content/продукты/saytype.md (разметка как у урока).
+// «Скачать» — сам установщик из последнего релиза, качается сразу; «Открыть на GitHub» — страница релиза.
+// Прямая ссылка на .exe — только здесь, на сайте: в README репозитория GitHub её запрещает (T-377).
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Folder from '../components/Folder.astro';
+import Poster from '../components/Poster.astro';
+import WheelMenu from '../components/WheelMenu.astro';
+import '../styles/lesson.css';
+import { getBlocks, blockHref } from '../lib/data';
+import { inline, plain, pad, ruDate } from '../lib/text';
+
+const p = (await getEntry('продукты', 'saytype'))!;
+const d = p.data;
+const { Content, remarkPluginFrontmatter: fm } = await render(p);
+const toc: { id: string; n: string; text: string }[] = fm.toc || [];
+const lead: string = fm.lead || '';
+const gift = (await getEntry('раздачи', d.gift))!;
+const block = d.block ? (await getBlocks()).find((b) => b.data.block === d.block) : undefined;
+const bHref = block ? blockHref(block) : null;
+const DOT = { 'стабильный': 'stable', 'средний': 'mid', 'быстро устаревает': 'fast' } as const;
+const nextN = pad(toc.length + 1);
+const name = plain(d.title).split(' — ')[0];
+const dl = { href: d.download, 'data-goal': 'download_handout', 'data-goal-param': d.gift };
+const file = d.download.split('/').pop();
+---
+<Layout title={`${plain(d.title)} — бесплатно, открытый код · VibeVuz`} description={d.description} bodyClass="on-dark" jsFlag>
+<div class="backdrop" id="backdrop" aria-hidden="true" style="background-image:url(/img/scenes/scene-03.jpg)"></div>
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="/">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count"><span class="num">{name}</span><a class="btn-icon is-close" id="xBtn" href="/#gifts" aria-label="Закрыть и вернуться к раздачам"></a></div>
+  </div>
+</div>
+
+<div class="desk">
+  <nav class="toc rv" id="toc" aria-label="Разделы страницы">
+    <span class="t-label">на странице</span>
+    <ol>
+      {d.shots.length > 0 && <li><a href="#s-okno"><span class="n">01</span>Как выглядит</a></li>}
+      {toc.map((t) => <li><a href={`#${t.id}`}><span class="n">{t.n}</span>{t.text}</a></li>)}
+      {block && <li><a href="#next"><span class="n">{nextN}</span>Блок {pad(block.data.block)} →</a></li>}
+      <span class="tthumb" id="tthumb" aria-hidden="true"></span>
+    </ol>
+  </nav>
+
+  <article class="sheet on-light" id="sheet">
+    <div class="sh-corner rv"><span class="t-label">VibeVuz :: {d.label}</span>{d.checked && <span class="t-label">проверено {ruDate(d.checked)}</span>}</div>
+    <h1 class="t-h1 sh-title rv" set:html={inline(d.title)} />
+    {lead && <p class="t-lead sh-lead rv">{lead}</p>}
+    <div class="sh-facts rv">{d.facts.map((f) => <span class="tag">{f.v}</span>)}</div>
+
+    <section class="sec" id="s-download" aria-label="Скачать">
+      <div class="gift on-dark rv">
+        <Poster gift={gift} tilt href={d.download} corner="программа" fine="Бесплатно, без регистрации и аккаунта. Открытый код, лицензия MIT." />
+        <div>
+          <span class="t-label">скачать :: бесплатно, без регистрации</span>
+          <h2 class="t-h3">Установщик для <em>Windows</em></h2>
+          <p>Кнопка сразу скачает установщик — регистрироваться на GitHub не нужно. Ставится в профиль пользователя, права администратора не нужны.</p>
+          <div class="cta"><a class="btn btn-acc" {...dl} aria-label={`Скачать установщик ${file}${d.size ? ', ' + d.size : ''}`}>Скачать</a><a class="btn btn-line" href={d.release} target="_blank" rel="noopener" data-goal="open_handout" data-goal-param={d.gift}>Открыть на GitHub</a>{d.size && <span class="t-label">установщик · {d.size.replace(' ', ' ')}</span>}</div>
+        </div>
+      </div>
+    </section>
+
+    {d.shots.length > 0 && (
+      <section class="sec" id="s-okno" aria-label="Как выглядит программа">
+        <div class="shots on-dark rv">
+          <div class="shots-txt">
+            <span class="t-label">01 · как выглядит :: {d.shots.length} {d.shots.length < 5 ? 'экрана' : 'экранов'}</span>
+            <h2 class="t-h3">Окно <em>программы</em></h2>
+            <p>В том размере, в каком оно открывается. Листай стрелками или пальцем. Записи в окне — пример.</p>
+          </div>
+          <div class="shots-track" tabindex="0" role="region" aria-roledescription="карусель" aria-label="Снимки окна SayType">
+            {d.shots.map((s, i) => (
+              <figure class="shot">
+                <img src={s.img} alt={s.alt} width="760" height="780" loading={i === 0 ? 'eager' : 'lazy'} draggable="false">
+                <figcaption><span class="t-label">{pad(i + 1)} / {pad(d.shots.length)} · {s.label}</span><b>{s.title}</b>{s.text}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="pager"><button type="button" data-shots-prev aria-label="Предыдущий экран">←</button><span data-shots-count>1/{d.shots.length}</span><button type="button" data-shots-next aria-label="Следующий экран">→</button></div>
+        </div>
+      </section>
+    )}
+
+    <Content />
+  </article>
+
+  <aside class="rail rv" aria-label={`О программе ${name}`}>
+    <span class="t-label rk">{d.label}</span>
+    <dl class="rfacts">{d.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+    <a class="btn btn-acc" {...dl}>Скачать</a>
+    {d.size && <span class="t-label">установщик · {d.size}</span>}
+  </aside>
+</div>
+
+{block && (
+  <div class="nb-wrap"><section class="nextb on-dark" id="next" aria-label="Блок курса">
+    <div class="nb-txt">
+      <span class="t-label rv">{nextN} · в курсе :: блок {pad(block.data.block)}</span>
+      <h2 class="t-h1 rv" set:html={inline(block.data.title)} />
+      <p class="t-lead rv">{block.data.out}</p>
+      {bHref
+        ? <div class="cta rv"><a class="btn btn-acc" id="nbGo" href={bHref}>Открыть блок {pad(block.data.block)} →</a><span class="t-label c-dim">бесплатно, без регистрации</span></div>
+        : <div class="cta rv"><button class="btn btn-acc" id="nbGo" disabled>Блок {pad(block.data.block)} готовится</button></div>}
+    </div>
+    <div class="nb-stage rv">
+      <Folder kind="блок" num={block.data.block} title={plain(block.data.title)} glyph={block.data.glyph} leafLabel="умеешь после блока" leafText={block.data.out}
+        tag={{ text: block.data.class, dot: DOT[block.data.class] }} time={`≈ ${block.data.minutes} мин`} core={block.data.core} href={bHref} cls="folder-peek" id="nbFolder" />
+    </div>
+  </section></div>
+)}
+<footer class="foot t-label"><span>VibeVuz :: {name}</span><span><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><a href="https://t.me/vibevuz" target="_blank" rel="noopener">t.me/vibevuz</a></footer>
+<WheelMenu here={2} />
+<script>
+  import '../scripts/lesson.js';
+  import '../scripts/shots.js';
+</script>
+</Layout>

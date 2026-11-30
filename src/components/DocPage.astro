@@ -1,0 +1,45 @@
+---
+// Страница документа (политика, согласие, условия консультаций): тот же лист, что у урока, поверх сцены «Письмо». Текст — src/content/документы/<id>.md.
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import WheelMenu from './WheelMenu.astro';
+import '../styles/lesson.css';
+import { inline, plain, ruDate } from '../lib/text';
+
+interface Props { id: string }
+const doc = (await getEntry('документы', Astro.props.id))!;
+const d = doc.data;
+const { Content, remarkPluginFrontmatter: fm } = await render(doc);
+const toc: { id: string; n: string; text: string }[] = fm.toc || [];
+const lead: string = fm.lead || '';
+---
+<Layout title={`${plain(d.title)} · VibeVuz`} description={d.description} bodyClass="on-dark" jsFlag>
+<div class="backdrop" id="backdrop" aria-hidden="true" style="background-image:url(/img/scenes/scene-05.jpg)"></div>
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="/">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count"><span class="num">документ</span><a class="btn-icon is-close" id="xBtn" href="/" aria-label="Закрыть и вернуться на главную"></a></div>
+  </div>
+</div>
+<div class="desk">
+  <nav class="toc rv" id="toc" aria-label="Разделы">
+    <span class="t-label">разделы</span>
+    <ol>
+      {toc.map((t) => <li><a href={`#${t.id}`}><span class="n">{t.n}</span>{t.text}</a></li>)}
+      <span class="tthumb" id="tthumb" aria-hidden="true"></span>
+    </ol>
+  </nav>
+  <article class="sheet on-light" id="sheet">
+    <div class="sh-corner rv"><span class="t-label">VibeVuz :: документ</span><span class="t-label">редакция от {ruDate(d.updated)}</span></div>
+    <h1 class="t-h1 sh-title rv" set:html={inline(d.title)} />
+    {lead && <p class="t-lead sh-lead rv">{lead}</p>}
+    <Content />
+  </article>
+</div>
+<footer class="foot t-label"><span>VibeVuz :: бесплатный мини-курс</span><span><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><a href="https://t.me/vibevuz" target="_blank" rel="noopener">t.me/vibevuz</a></footer>
+<WheelMenu here={4} />
+<script>
+  import '../scripts/lesson.js';
+</script>
+</Layout>

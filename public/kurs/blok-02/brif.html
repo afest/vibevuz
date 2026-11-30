@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бриф на одну страницу — VibeVuz, блоки 02 и 05</title>
+<!-- Цвет, шрифт, радиусы — токены сайта: копия дизайн-системы в /ds/ (npm run sync-ds). Здесь — только раскладка листа A4.
+     Часть 1 — блок 02 (T-834), часть 2 «три риска» — блок 05 (T-837). -->
+<link rel="stylesheet" href="../../ds/fonts.css">
+<link rel="stylesheet" href="../../ds/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--surf); color: var(--ink); font-family: var(--font); }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto; padding: 14mm 16mm 12mm; display: flex; flex-direction: column; background: var(--surf); }
+  @media screen { body { background: var(--bg); padding: 24px 0; } .page { box-shadow: var(--sh-2); border-radius: var(--r-1); } }
+
+  .top { display: flex; justify-content: space-between; font-size: 8.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .top span:last-child { color: var(--dim); }
+  h1 { margin: 8mm 0 0; font-size: 32pt; font-weight: var(--fw-head); letter-spacing: -.045em; line-height: 1; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .lead { margin-top: 3.5mm; font-size: 10.5pt; color: var(--text); line-height: 1.45; max-width: 172mm; }
+
+  .part { margin-top: 6mm; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.5pt solid var(--ink); padding-bottom: 1.5mm; }
+  .part b { font-size: 8.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .part span { font-size: 8.5pt; color: var(--dim); }
+
+  .field { display: grid; grid-template-columns: 42mm 1fr; column-gap: 5mm; padding: 3mm 0 0; }
+  .field .k { padding-top: 1mm; }
+  .field .k b { display: block; font-size: 11pt; font-weight: 600; letter-spacing: -.01em; }
+  .field .k small { display: block; margin-top: .8mm; font-size: 7.5pt; line-height: 1.3; color: var(--dim); }
+  .field .k i { font-style: normal; color: var(--acc); font-weight: 800; margin-right: 1.5mm; }
+  .lines div { height: 8.6mm; border-bottom: 1px solid var(--line-2); }
+
+  .check { margin-top: 5mm; display: grid; grid-template-columns: 42mm 1fr; column-gap: 5mm; align-items: start; }
+  .check .k b { display: block; font-size: 11pt; font-weight: 600; }
+  .check .k small { display: block; margin-top: .8mm; font-size: 7.5pt; line-height: 1.3; color: var(--dim); }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm 4mm; }
+  .opt { display: flex; gap: 2.5mm; align-items: flex-start; font-size: 8.5pt; line-height: 1.3; color: var(--text); }
+  .opt b { display: block; color: var(--ink); font-size: 9.5pt; font-weight: 600; }
+  .box { flex: none; width: 4.6mm; height: 4.6mm; margin-top: .3mm; border: 1.2pt solid var(--acc); border-radius: 1mm; }
+  .opt.agent b { color: var(--acc); }
+
+  .ex { margin-top: 4.5mm; background: var(--bg); border-radius: var(--r-1); padding: 3mm 4mm; font-size: 8.5pt; line-height: 1.45; color: var(--text); }
+  .ex b { font-weight: 600; color: var(--ink); }
+  .ex .t { font-size: 7.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); margin-bottom: 1mm; }
+
+  /* часть 2 — три риска, блок 05 */
+  .risks { margin-top: 2mm; }
+  .risks table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .risks th { text-align: left; font-size: 7.5pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); padding: 1.5mm 2mm 1.5mm 0; }
+  .risks td { height: 10mm; border-bottom: 1px solid var(--line-2); vertical-align: top; padding-top: 1.5mm; }
+  .risks td.n { width: 8mm; font-size: 12pt; font-weight: 800; color: var(--ink); }
+  .hint { margin-top: 2.5mm; font-size: 9pt; line-height: 1.4; color: var(--text); }
+  .hint b { font-weight: 600; color: var(--ink); }
+
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; font-size: 8.5pt; border-top: 1.5pt solid var(--ink); padding-top: 2.5mm; }
+  .foot b { color: var(--acc); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span>VibeVuz · блоки 02 и 05 · своя задача</span><span>[ раздача · проверено 24.11.2026 ]</span></div>
+
+  <h1>Бриф на одну <em>страницу</em></h1>
+  <div class="lead">Агент не нужен. Часть 1&nbsp;— двадцать минут в блоке 02: задача, которую можно закончить, проверить и начать в первый вечер. Часть 2&nbsp;— десять минут в блоке 05: три риска перед планом.</div>
+
+  <div class="part"><b>Часть 1 · задача</b><span>блок 02</span></div>
+
+  <div class="field">
+    <div class="k"><b><i>1</i>Что делаю</b><small>одной строкой: что получаю и когда</small></div>
+    <div class="lines"><div></div><div></div></div>
+  </div>
+  <div class="field">
+    <div class="k"><b><i>2</i>Для кого</b><small>один человек или роль; если ты сам — так и пиши</small></div>
+    <div class="lines"><div></div></div>
+  </div>
+  <div class="field">
+    <div class="k"><b><i>3</i>Чем измерю</b><small>одно число, которое можно проверить, и когда проверю</small></div>
+    <div class="lines"><div></div><div></div></div>
+  </div>
+  <div class="field">
+    <div class="k"><b><i>4</i>Первый вечер</b><small>что сделаю за 2–3 часа, чтобы увидеть первый результат</small></div>
+    <div class="lines"><div></div><div></div></div>
+  </div>
+
+  <div class="check">
+    <div class="k"><b>Нужен ли ИИ</b><small>проверь варианты попроще до того, как строить</small></div>
+    <div class="opts">
+      <div class="opt"><span class="box"></span><span><b>Готовый сервис</b>отчёт или рассылка уже есть — включить</span></div>
+      <div class="opt"><span class="box"></span><span><b>Таблица</b>хватит выгрузки и формулы</span></div>
+      <div class="opt"><span class="box"></span><span><b>Человек</b>раз в месяц — проще попросить коллегу</span></div>
+      <div class="opt agent"><span class="box"></span><span><b>Ничего не подошло</b>своя логика, данные в разных местах — нужен агент</span></div>
+    </div>
+  </div>
+
+  <div class="ex">
+    <div class="t">Пример</div>
+    <b>Что:</b> таблица по трём рекламным кабинетам за прошлую неделю, в понедельник к 10:00 · <b>для кого:</b> руководитель, к планёрке · <b>чем измерю:</b> 15 минут вместо двух часов, цифры сходятся с кабинетами · <b>первый вечер:</b> выгрузить отчёты за прошлую неделю и один раз свести их с агентом.
+  </div>
+
+  <div class="part"><b>Часть 2 · три риска</b><span>блок 05</span></div>
+  <div class="hint"><b>Прошёл месяц, проект провалился. Почему?</b> Три причины&nbsp;— и что сделаешь заранее. Каждый риск что-то меняет: проверку в фазе, шаг в плане или вопрос человеку до начала работы.</div>
+  <div class="risks">
+    <table>
+      <colgroup><col style="width:8mm"><col><col></colgroup>
+      <tr><th></th><th>Почему провалился</th><th>Что сделаю заранее</th></tr>
+      <tr><td class="n">1</td><td></td><td></td></tr>
+      <tr><td class="n">2</td><td></td><td></td></tr>
+      <tr><td class="n">3</td><td></td><td></td></tr>
+    </table>
+  </div>
+  <div class="ex">
+    <div class="t">Пример</div>
+    <b>Кабинет поменял выгрузку</b>, таблица молча посчитала не то → в первой фазе проверить, что колонки на месте, иначе сообщить · <b>руководителю нужна окупаемость</b>, а не цена заявки → показать ему первую таблицу до третьей фазы.
+  </div>
+
+  <div class="foot"><span><b>Второе мнение:</b> вставь бриф в новый чат без контекста и попроси оценить плюсы и минусы.</span><span>дальше · <b>блок 03</b> и <b>блок 06</b></span></div>
+</div>
+</body>
+</html>

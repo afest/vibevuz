@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек-лист «агент сказал готово» — VibeVuz, блок 08</title>
+<!-- Цвет, шрифт, радиусы — токены сайта: копия дизайн-системы в /ds/ (npm run sync-ds). Здесь — только раскладка листа A4. Блок 08 (T-840). -->
+<link rel="stylesheet" href="../../ds/fonts.css">
+<link rel="stylesheet" href="../../ds/tokens.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--surf); color: var(--ink); font-family: var(--font); }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto; padding: 14mm 16mm 12mm; display: flex; flex-direction: column; background: var(--surf); }
+  @media screen { body { background: var(--bg); padding: 24px 0; } .page { box-shadow: var(--sh-2); border-radius: var(--r-1); } }
+
+  .top { display: flex; justify-content: space-between; font-size: 8.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+  .top span:last-child { color: var(--dim); }
+  h1 { margin: 8mm 0 0; font-size: 32pt; font-weight: var(--fw-head); letter-spacing: -.045em; line-height: 1; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .lead { margin-top: 3.5mm; font-size: 10.5pt; color: var(--text); line-height: 1.45; max-width: 172mm; }
+
+  .list { margin-top: 5mm; border-top: 1.5pt solid var(--ink); }
+  .item { display: grid; grid-template-columns: 6mm 7mm 1fr; column-gap: 2mm; padding: 3.2mm 0 3.4mm; border-bottom: 1px solid var(--line-2); }
+  .box { width: 5mm; height: 5mm; margin-top: .4mm; border: 1.2pt solid var(--acc); border-radius: 1mm; }
+  .n { font-size: 12pt; font-weight: 800; color: var(--acc); line-height: 1.1; }
+  .item b { display: block; font-size: 11pt; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+  .item p { margin: 1mm 0 0; font-size: 8.8pt; line-height: 1.4; color: var(--text); }
+  .say { margin-top: 1.4mm; display: inline-block; background: var(--bg); border-radius: 1.5mm; padding: 1mm 2.5mm; font-family: Consolas, "Cascadia Mono", monospace; font-size: 8pt; line-height: 1.4; color: var(--ink); }
+
+  .ex { margin-top: 4mm; background: var(--bg); border-radius: var(--r-1); padding: 3mm 4mm; font-size: 8.5pt; line-height: 1.45; color: var(--text); }
+  .ex b { font-weight: 600; color: var(--ink); }
+  .ex .t { font-size: 7.5pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); margin-bottom: 1mm; }
+
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; font-size: 8.5pt; line-height: 1.4; border-top: 1.5pt solid var(--ink); padding-top: 2.5mm; }
+  .foot b { color: var(--acc); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top"><span>VibeVuz · блок 08 · проверка</span><span>[ раздача · проверено 24.11.2026 ]</span></div>
+
+  <h1>Агент сказал <em>«готово»</em></h1>
+  <div class="lead">Семь пунктов, по которым принимаешь работу у агента, как у подрядчика. Готово&nbsp;— когда отмечены все семь, а не когда так написал агент. Перед проверкой&nbsp;— точка сохранения.</div>
+
+  <div class="list">
+    <div class="item"><span class="box"></span><span class="n">1</span><div>
+      <b>Сверено с брифом</b>
+      <p>У каждого пункта брифа и плана есть «где видно»: файл, строка, кнопка. Пункт без «где» не сделан. Одно число из брифа проверено сам, на настоящих данных.</p>
+      <span class="say">Для каждого пункта брифа и plan.md: сделано или нет и где это видно.</span>
+    </div></div>
+    <div class="item"><span class="box"></span><span class="n">2</span><div>
+      <b>Отговорки разобраны</b>
+      <p>«Это было и раньше», «сделаем потом», «не критично», список замечаний без починки&nbsp;— задача не закрыта. Починено сейчас или записано в plan.md отдельной фазой.</p>
+      <span class="say">Что ты упростил, пропустил или отложил? Почини сейчас или докажи, что это не мешает.</span>
+    </div></div>
+    <div class="item"><span class="box"></span><span class="n">3</span><div>
+      <b>Каждая ошибка доказана</b>
+      <p>Три строки: что сделал, что ждал, что получил. Не заполняются&nbsp;— это подозрение, код не трогаем. То же требование&nbsp;— к ошибкам, которые нашёл сам агент.</p>
+      <span class="say">Прежде чем чинить — воспроизведи: что делаешь, что ждёшь, что получается. Не воспроизводится — не трогай.</span>
+    </div></div>
+    <div class="item"><span class="box"></span><span class="n">4</span><div>
+      <b>Починка проверена</b>
+      <p>Тот же сценарий ещё раз&nbsp;— те же данные, то же число. И быстрый взгляд на то, что работало до починки. Одна ошибка&nbsp;— одна точка сохранения.</p>
+    </div></div>
+    <div class="item"><span class="box"></span><span class="n">5</span><div>
+      <b>Второй взгляд</b>
+      <p>Новый чат без переписки или другая модель. Дай бриф и папку проекта, замысел нарочно не объясняй.</p>
+      <span class="say">Представь, что принимаешь эту работу у подрядчика. Что не сделано, что сделано не так, где сломается?</span>
+    </div></div>
+    <div class="item"><span class="box"></span><span class="n">6</span><div>
+      <b>Сравнил с простым запросом</b>
+      <p>Та же задача одной фразой в обычном чате. Результат такой же&nbsp;— сложная система, возможно, не нужна, или нужна только та часть, которую простой запрос не умеет.</p>
+    </div></div>
+    <div class="item"><span class="box"></span><span class="n">7</span><div>
+      <b>Ключи не в коде и не в истории</b>
+      <p>Ключи и пароли&nbsp;— только в файле .env, .env записан в .gitignore. Ключ хоть раз попал в историю&nbsp;— отзываешь его в сервисе и выпускаешь новый, вычистить историю мало.</p>
+      <span class="say">Найди в проекте и во всей истории сохранений ключи, пароли и токены. Проверь, что .env есть в .gitignore.</span>
+    </div></div>
+  </div>
+
+  <div class="ex">
+    <div class="t">Пример</div>
+    <b>Пункт 1:</b> в таблице расход по кабинету&nbsp;А&nbsp;— 84&nbsp;000&nbsp;₽, в самом кабинете&nbsp;— 42&nbsp;000. <b>Пункт 3:</b> положил выгрузки за 17–23 ноября → ждал 42&nbsp;000 → получил 84&nbsp;000. Причина&nbsp;— выгрузка за две недели вместо одной.
+  </div>
+
+  <div class="foot"><span><b>Застрял</b>&nbsp;— консультация: разберём проект, оценю доработку. Запись под уроком блока 08.</span><span>дальше · <b>блок 09</b></span></div>
+</div>
+</body>
+</html>
