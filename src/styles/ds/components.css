@@ -1,5 +1,5 @@
 /* КОПИЯ — не править. Источник: 1-Projects/vibevuz/дизайн-система/. Обновляется npm run sync-ds (сам перед dev и build). */
-/* VibeVuz — компоненты дизайн-системы, v1.8 · 03.12.2026. Требует tokens.css.
+/* VibeVuz — компоненты дизайн-системы, v1.9 · 03.12.2026. Требует tokens.css.
    Каждый компонент описан в README.md: назначение, состояния, поведение, когда использовать.
    Классы состояний общие: .on — выбран/активен, .open — раскрыто, .is-error, .is-loading, [disabled]. */
 
@@ -344,7 +344,9 @@ textarea.input{display:block;height:128px}
 .cmp .ag.last{border-radius:0 0 var(--r-3) var(--r-3);border-bottom-color:transparent}
 .cmp .ch{color:var(--fg-mut)}
 @media (max-width:760px){
-  .cmp{grid-template-columns:1fr 1fr}
+  .cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cmp > *{padding:12px 10px;overflow-wrap:anywhere}
+  .cmp .hd{flex-wrap:wrap;gap:4px 8px;font-size:var(--fs-sm);overflow-wrap:normal}
   .cmp .k{grid-column:1/-1;padding:16px 0 0;border-bottom:0}
   .cmp .hd.k0{display:none}
 }
