@@ -80,8 +80,8 @@
 | `practice_done` | отметил все шаги практики |
 | `lesson_read` | долистал урок до конца |
 | `download_handout` · `open_handout` | скачал раздачу · открыл лист раздачи; для SayType: «Скачать» на `/saytype/` — `download_handout` с параметром `saytype`, постер N°07 на главной — `open_handout` |
-| `letter_tg` · `letter_mail` | отправил письмо в Telegram · почтой |
-| `contact_tg` | «Написать в Telegram» в точке связи урока (параметр — `blok-NN`, какая точка сработала) |
+| `letter_tg` · `letter_mail` | отправил письмо в Telegram · почтой; «Почтой» на `/obo-mne/` — `letter_mail` с параметром `obo-mne` |
+| `contact_tg` | «Написать в Telegram» в точке связи урока (параметр — `blok-NN`, какая точка сработала) и на странице `/obo-mne/` (параметр `obo-mne`) |
 | `rate_lesson` | отправил оценку урока (параметры: `what` — `blok-NN`, `score` — 1…5) |
 | `course_feedback` | отправил отзыв о мини-курсе в блоке 09 (параметры: `score` — оценка или «—», `more` — «да» / «пока нет» / «—») |
 

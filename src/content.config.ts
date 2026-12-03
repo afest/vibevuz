@@ -4,6 +4,7 @@
 //   папки-статей.yaml    — 5 тем-папок на полке главной и план статей в них
 //   раздачи.yaml         — постеры раздач на главной и в уроках
 //   главная.yaml         — тексты сцен главной
+//   страницы/obo-mne.md  — страница автора /obo-mne/
 // Статус «готовится»: папка на главной стоит с биркой и не открывается, страницы нет.
 import { defineCollection } from 'astro:content';
 import { glob, file } from 'astro/loaders';
@@ -107,9 +108,24 @@ const документы = defineCollection({
   schema: z.object({ title: z.string(), updated: z.coerce.date(), description: z.string() }),
 });
 
+// страница автора /obo-mne/ (src/pages/obo-mne.astro, T-927): текст размечается как урок, факты — рельс справа
+// Новая папка с разметкой урока — допиши её в фильтр путей в начале src/lib/rehype-lesson.mjs, иначе разделы и оглавление не соберутся, а лист страницы останется невидимым.
+const страницы = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/страницы' }),
+  schema: z.object({
+    title: z.string(),                       // *слово* — акцент
+    label: z.string(),                       // метка в углу листа и на рельсе
+    description: z.string(),
+    updated: z.coerce.date(),
+    case_sticker: z.string().optional(),
+    case_sign: z.string().optional(),
+    facts: z.array(z.object({ k: z.string(), v: z.string() })).default([]),
+  }),
+});
+
 const главная = defineCollection({
   loader: file('./src/content/главная.yaml'),
   schema: z.looseObject({ name: z.string(), note: z.string(), tone: z.enum(['light', 'dark']) }),
 });
 
-export const collections = { блоки, статьи, папки, раздачи, главная, документы, продукты };
+export const collections = { блоки, статьи, папки, раздачи, главная, документы, продукты, страницы };

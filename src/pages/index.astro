@@ -24,7 +24,7 @@ const tg = `https://t.me/${le.telegram}`;
 ---
 <Layout
   title="VibeVuz — бесплатный мини-курс по вайбкодингу"
-  description="Вайбкод, который выглядит как продукт: бесплатный мини-курс из 9 коротких блоков без регистрации, статьи по темам и раздачи. Автор — продуктовый дизайнер с 15-летним опытом."
+  description="Вайбкод, который выглядит как продукт: бесплатный мини-курс из 9 коротких блоков без регистрации, статьи по темам и раздачи. Автор — Павел Юнусов, разрабатывает решения для бизнеса с AI, до этого 15 лет в дизайне."
   tone="light">
 <PageTransition slot="head" />
 
@@ -109,7 +109,7 @@ const tg = `https://t.me/${le.telegram}`;
     <p class="t-label c-dim">{le.aside}</p></div>
   <div class="desk rv">
       <form class="letter" id="letterForm" data-tg={le.telegram} data-email={le.email} onsubmit="return false">
-        <div class="lhead"><span class="lmark">VV</span><div><b>{le.author}</b><span class="t-stamp">{le.role}</span><span class="t-stamp">t.me/{le.telegram} · {le.email}</span></div></div>
+        <div class="lhead"><span class="lmark">VV</span><div><b><a href="/obo-mne/">{le.author}</a></b><span class="t-stamp">{le.role} · <a href="/obo-mne/">обо мне →</a></span><span class="t-stamp">t.me/{le.telegram} · {le.email}</span></div></div>
         <span class="t-stamp ldate" id="ldate"></span>
         <p class="lhi">{le.hello}</p>
         <div class="field field-row"><span class="t-label">тема ::</span><div class="chips" id="lTopic">{le.topics.map((t: string, i: number) => <button type="button" class={i === 0 ? 'on' : undefined} data-noblock={t === le.topic_no_block ? '' : undefined}>{t}</button>)}</div></div>
@@ -132,7 +132,7 @@ const tg = `https://t.me/${le.telegram}`;
         <span class="t-stamp">{le.receipt_foot}</span>
       </aside>
     </div>
-  <div class="foot"><span class="t-label">{le.copyright}</span><span class="t-label"><a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><span class="t-label"><a href={le.channel}>{le.channel.replace('https://', '')}</a></span></div>
+  <div class="foot"><span class="t-label">{le.copyright}</span><span class="t-label"><a href="/obo-mne/">Обо мне</a> · <a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><span class="t-label"><a href={le.channel}>{le.channel.replace('https://', '')}</a></span></div>
 </section>
 </main>
 

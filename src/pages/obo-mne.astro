@@ -1,0 +1,65 @@
+---
+// Страница автора /obo-mne/ (T-927): кто ведёт сайт и консультирует, что делает для бизнеса, откуда опыт.
+// Устроена как страница SayType: лист поверх сцены «Письмо», оглавление, рельс с фактами и кнопкой связи.
+// Текст и факты — src/content/страницы/obo-mne.md (разметка как у урока, фото — кейс автора).
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import WheelMenu from '../components/WheelMenu.astro';
+import '../styles/lesson.css';
+import { inline, plain, ruDate } from '../lib/text';
+
+const p = (await getEntry('страницы', 'obo-mne'))!;
+const d = p.data;
+const { Content, remarkPluginFrontmatter: fm } = await render(p);
+const toc: { id: string; n: string; text: string }[] = fm.toc || [];
+const lead: string = fm.lead || '';
+const TG = 'Yunusov_Pavel';
+const EMAIL = 'afest17@yandex.ru';
+const msg = 'Здравствуйте, Павел! Пишу с сайта VibeVuz: ';
+const tgHref = `https://t.me/${TG}?text=${encodeURIComponent(msg)}`;
+const tg = { href: tgHref, target: '_blank', rel: 'noopener', 'data-goal': 'contact_tg', 'data-goal-param': 'obo-mne' };
+---
+<Layout title={`${plain(d.title)} — разработка решений для бизнеса и консультации · VibeVuz`} description={d.description} bodyClass="on-dark" jsFlag>
+<div class="backdrop" id="backdrop" aria-hidden="true" style="background-image:url(/img/scenes/scene-05.jpg)"></div>
+<div class="chrome on-dark">
+  <div class="bar">
+    <div class="brandrow"><a class="logo" href="/">Vibe<em>Vuz</em></a><button class="menu-btn" id="wBtn" aria-label="Меню"><span class="dial"><i style="--a:0deg"></i><i style="--a:72deg"></i><i style="--a:144deg"></i><i style="--a:216deg"></i><i style="--a:288deg"></i></span><span class="w">Меню</span></button></div>
+    <span></span>
+    <div class="count"><span class="num">{d.label}</span><a class="btn-icon is-close" id="xBtn" href="/#letter" aria-label="Закрыть и вернуться к письму"></a></div>
+  </div>
+</div>
+
+<div class="desk">
+  <nav class="toc rv" id="toc" aria-label="Разделы страницы">
+    <span class="t-label">на странице</span>
+    <ol>
+      {toc.map((t) => <li><a href={`#${t.id}`}><span class="n">{t.n}</span>{t.text}</a></li>)}
+      <span class="tthumb" id="tthumb" aria-hidden="true"></span>
+    </ol>
+  </nav>
+
+  <article class="sheet on-light" id="sheet">
+    <div class="sh-corner rv"><span class="t-label">VibeVuz :: {d.label}</span><span class="t-label">обновлено {ruDate(d.updated)}</span></div>
+    <h1 class="t-h1 sh-title rv" set:html={inline(d.title)} />
+    {lead && <p class="t-lead sh-lead rv">{lead}</p>}
+    <Content />
+    <section class="sec" id="s-write" aria-label="Написать">
+    <div class="cta rv"><a class="btn btn-acc" {...tg}>Написать в Telegram</a><a class="btn btn-line" href={`mailto:${EMAIL}`} data-goal="letter_mail" data-goal-param="obo-mne">Почтой</a></div>
+    <p class="rv">Telegram — @{TG}, почта — {EMAIL}. Напишите, о какой задаче речь: день и время созвона согласуем в переписке.</p>
+    </section>
+  </article>
+
+  <aside class="rail rv" aria-label="Коротко обо мне">
+    <span class="t-label rk">{d.label}</span>
+    <dl class="rfacts">{d.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>
+    <a class="btn btn-acc" {...tg}>Написать</a>
+    <a class="t-label" href="/usloviya/">условия консультаций →</a>
+  </aside>
+</div>
+
+<footer class="foot t-label"><span>VibeVuz :: {d.label}</span><span><a href="/obo-mne/">Обо мне</a> · <a href="/politika/">Политика</a> · <a href="/soglasie/">Согласие</a> · <a href="/usloviya/">Условия и контакты</a> · <a href="#" data-consent-open>Cookie</a></span><a href="https://t.me/vibevuz" target="_blank" rel="noopener">t.me/vibevuz</a></footer>
+<WheelMenu here={4} />
+<script>
+  import '../scripts/lesson.js';
+</script>
+</Layout>

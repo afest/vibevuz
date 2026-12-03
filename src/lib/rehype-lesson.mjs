@@ -80,7 +80,7 @@ function caseBox(bq, fm) {
   }
   ps.slice(1).forEach((p) => body.push(el('p', null, p.children)));
   return el('aside', 'case rv', [
-    el('div', 'ct', [el('span', 't-label', [txt('✦ ' + label)]), ...body, el('span', 't-label', [txt(fm.case_sign || 'Павел · продуктовый дизайнер, 15 лет')])]),
+    el('div', 'ct', [el('span', 't-label', [txt('✦ ' + label)]), ...body, el('span', 't-label', [txt(fm.case_sign || 'Павел · вайбкодер, 15 лет в дизайне')])]),
     el('img', null, [], { src: '/img/' + (fm.case_sticker || 'author-idea') + '.webp', alt: 'Павел Юнусов', loading: 'lazy' }),
   ]);
 }
@@ -156,7 +156,7 @@ function parsePractice(val) {
 export default function rehypeLesson() {
   return (tree, file) => {
     const path = String(file.path || (file.history && file.history[0]) || '').replace(/\\/g, '/');
-    if (!/\/content\/(блоки|статьи|документы|продукты)\//.test(path)) return;
+    if (!/\/content\/(блоки|статьи|документы|продукты|страницы)\//.test(path)) return;
     const fm = ((file.data.astro ||= {}).frontmatter ||= {});
     const out = [], toc = [];
     // видео урока или листалка снимков программы стоят до текста и занимают номер 01
