@@ -1,5 +1,5 @@
 /* КОПИЯ — не править. Источник: 1-Projects/vibevuz/дизайн-система/. Обновляется npm run sync-ds (сам перед dev и build). */
-/* VibeVuz — компоненты дизайн-системы, v1.9 · 03.12.2026. Требует tokens.css.
+/* VibeVuz — компоненты дизайн-системы, v1.10 · 04.12.2026. Требует tokens.css.
    Каждый компонент описан в README.md: назначение, состояния, поведение, когда использовать.
    Классы состояний общие: .on — выбран/активен, .open — раскрыто, .is-error, .is-loading, [disabled]. */
 
@@ -390,6 +390,30 @@ textarea.input{display:block;height:128px}
   .case .ct{padding:22px 0 22px 22px}
   .case .ct p{font-size:var(--fs-text)}
   .case img{height:190px}
+}
+
+/* ===================== схема уровней (дерево, v1.10) =====================
+   Плашка на молочном; узел = уровень: точка, метка, путь моноширинным, пояснение. Дети сдвинуты на --tn-step.
+   От точки узла с детьми (.tn-sub) вниз идёт линия, к точке каждого ребёнка — уголок; соседи одного уровня висят на общей линии.
+   Верхний уровень — залитая точка. Линия сплошным цветом: на пересечении уголка и линии нет тёмного стыка. */
+.tree{margin:30px 0 0;max-width:700px;padding:26px 30px 14px;border-radius:var(--r-5);background:var(--bg);--tn-step:30px;--tn-pad:28px;--tn-line:color-mix(in srgb,var(--acc) 45%,var(--bg))}
+.tree figcaption{color:var(--fg-dim)}
+.tree ol{list-style:none;margin:0;padding:0}
+.tree > ol{margin-top:14px}
+.tn{position:relative}
+.tn > ol{margin-left:var(--tn-step)}
+.tn-b{position:relative;padding:12px 0 14px var(--tn-pad)}
+.tn-dot{position:absolute;z-index:1;left:0;top:15px;width:14px;height:14px;border-radius:4px;border:2px solid var(--acc);background:var(--surf)}
+.tree > ol > .tn > .tn-dot{background:var(--acc)}
+.tn-sub > .tn-b::after{content:"";position:absolute;left:6px;top:29px;bottom:0;border-left:2px solid var(--tn-line)}
+.tn .tn::before{content:"";position:absolute;left:calc(6px - var(--tn-step));top:0;width:calc(var(--tn-step) - 6px);height:22px;border-left:2px solid var(--tn-line);border-bottom:2px solid var(--tn-line);border-bottom-left-radius:10px}
+.tn .tn:not(:last-child)::after{content:"";position:absolute;left:calc(6px - var(--tn-step));top:0;bottom:0;border-left:2px solid var(--tn-line)}
+.tn .t-label{display:block;color:var(--fg-acc)}
+.tn-p{display:block;margin-top:6px;font:600 var(--fs-ui)/1.35 var(--mono);color:var(--fg);overflow-wrap:anywhere}
+.tn p{margin-top:6px;font-size:var(--fs-ui);line-height:1.5;color:var(--fg-mut)}
+@media (max-width:760px){
+  .tree{padding:22px 18px 10px;--tn-step:18px;--tn-pad:24px}
+  .tn-p{font-size:var(--fs-sm)}
 }
 
 /* ===================== список с глифами (профессии) ===================== */

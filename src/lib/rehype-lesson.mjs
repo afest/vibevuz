@@ -10,6 +10,7 @@
 //   > **Как это устроено у меня.** …    → кейс автора .case со стикером (frontmatter case_sticker)
 //   - пункт                             → галочки .checks
 //   - **Дизайнер.** текст               → список с глифами .prof, если перед ним <!-- глифы: … -->
+//   <!-- схема: подпись --> + вложенный список «- **Метка** `путь` — пояснение» → дерево уровней .tree
 //   <!-- практика: 15 минут · вход: ничего · выход: список -->  перед ## → карточка практики, нумерованный список — шаги-переключатели
 //   <!-- практика: установка · вход: … · выход: … -->        → та же карточка, но с именем «установка» вместо «практика» и без времени
 //   <!-- рейтинг: модели | среды -->    → рейтинг .rank из src/content/рейтинг.yaml (данные с датой, текст урока не трогается)
@@ -97,6 +98,34 @@ function prof(ul, glyphs) {
 
 // текст пункта — одним <span>: .checks li — сетка, и ссылка или `код` в пункте иначе уезжали отдельной ячейкой на новую строку
 const checks = (ul) => el('ul', 'checks', ul.children.filter((c) => isEl(c, 'li')).map((li) => el('li', 'rv', [el('i', null, [txt('✓')]), el('span', null, liContent(li))])));
+
+// <!-- схема: подпись --> + вложенный список «- **Метка** `путь` — пояснение» → дерево уровней .tree.
+// Дерево повторяет вложенность списка: у узла с детьми — линия вниз, у ребёнка — уголок к своей точке,
+// соседи одного уровня (два проекта рядом) висят на общей линии.
+function levels(ul, label) {
+  const node = (li) => {
+    const sub = li.children.filter((c) => isEl(c, 'ul'));
+    let k = li.children.filter((c) => !blank(c) && !isEl(c, 'ul'));
+    if (k.length === 1 && isEl(k[0], 'p')) k = k[0].children;
+    k = [...k];
+    let tag = '', path = '';
+    if (isEl(k[0], 'strong')) tag = textOf(k.shift()).trim().replace(/[.:]$/, '');
+    while (k[0] && blank(k[0])) k.shift();
+    if (isEl(k[0], 'code')) path = textOf(k.shift());
+    if (k[0] && k[0].type === 'text') k[0] = txt(k[0].value.replace(/^[\s—–-]+/, ''));
+    return el('li', sub.length ? 'tn tn-sub' : 'tn', [
+      el('i', 'tn-dot'),
+      el('div', 'tn-b', [
+        ...(tag ? [el('span', 't-label', [txt(tag)])] : []),
+        ...(path ? [el('code', 'tn-p', [txt(path)])] : []),
+        ...(k.length ? [el('p', null, k)] : []),
+      ]),
+      ...sub.map(list),
+    ]);
+  };
+  const list = (u) => el('ol', null, u.children.filter((c) => isEl(c, 'li')).map(node));
+  return el('figure', 'tree rv', [...(label ? [el('figcaption', 't-label', [txt(label)])] : []), list(ul)]);
+}
 
 const steps = (ol) => el('ol', 'steps', ol.children.filter((c) => isEl(c, 'li')).map((li, i) =>
   el('li', 'rv', [el('button', 'st', [el('span', 'sn', [txt(String(i + 1))]), el('span', 'tx', liContent(li)), el('span', 'tk', [txt('✓')])], { type: 'button', ariaPressed: 'false' })])));
@@ -207,6 +236,7 @@ export default function rehypeLesson() {
       let res;
       if (isEl(node, 'table')) { res = cmp(node, glyphs); delete pend['глифы']; }
       else if (isEl(node, 'blockquote')) res = caseBox(node, fm);
+      else if (isEl(node, 'ul') && pend['схема'] != null) { res = levels(node, pend['схема']); delete pend['схема']; delete pend['глифы']; }
       else if (isEl(node, 'ul')) { res = glyphs ? prof(node, glyphs) : checks(node); delete pend['глифы']; }
       else if (isEl(node, 'ol') && sec.isPractice) res = steps(node);
       else res = isEl(node) ? addClass(node, 'rv') : node;
